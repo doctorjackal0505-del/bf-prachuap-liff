@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>ลงทะเบียน BF Prachuap Model</title>
+  <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <script>
+    // ======================= เลือกฟอนต์ (แก้ได้ตรงนี้) =======================
+    // "cute"        = Mali ทั้งหน้า (กลมมน น่ารัก สไตล์โพสต์โซเชียล)  ← ค่าเริ่มต้น
+    // "modern"      = Mitr หัวข้อ + Anuphan เนื้อหา (ทันสมัย สะอาดตา)
+    // "handwritten" = Itim หัวข้อ + Mali เนื้อหา (ลายมือ อบอุ่น)
+    const FONT_THEME = "cute";
+    // ========================================================================
+
+    (function () {
+      const THEMES = {
+        cute:        { family: "Mali:wght@400;500;600;700",                 head: "Mali",  body: "Mali" },
+        modern:      { family: "Mitr:wght@400;500;600&family=Anuphan:wght@400;500;600", head: "Mitr",  body: "Anuphan" },
+        handwritten: { family: "Itim&family=Mali:wght@400;500;600",          head: "Itim",  body: "Mali" }
+      };
+      const t = THEMES[FONT_THEME] || THEMES.cute;
+      const link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = "https://fonts.googleapis.com/css2?family=" + t.family + "&display=swap";
+      document.head.appendChild(link);
+      const root = document.documentElement.style;
+      root.setProperty("--font-head", "'" + t.head + "', 'Sarabun', sans-serif");
+      root.setProperty("--font-body", "'" + t.body + "', 'Sarabun', sans-serif");
+    })();
+  </script>
+
+  <style>
+    :root{
+      --pink:#FFB3CB; --pink-soft:#FFE8F0; --pink-deep:#F06A9B;
+      --blue:#A8DCF5; --blue-soft:#E6F6FD; --blue-deep:#4BA6D6;
+      --lav:#D8C9FA; --lav-soft:#F3EEFF; --peach:#FFD2BF; --mint:#BDEFD9; --mint-deep:#3FB487;
+      --text:#4B4258; --muted:#9A91A6; --line:#F1E4EC; --white:#fff;
+      --warn:#F0628A;
+      --font-head:'Mali','Sarabun',sans-serif; --font-body:'Mali','Sarabun',sans-serif;
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+    html,body{margin:0;}
+    body{
+      font-family:var(--font-body); color:var(--text); font-size:17px; line-height:1.65; font-weight:500;
+      background:#FFF6FA; min-height:100vh; overflow-x:hidden;
+    }
+    /* ฉากหลังก้อนสีพาสเทลลอยๆ */
+    body::before,body::after{content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(40px);opacity:.75;}
+    body::before{width:320px;height:320px;top:-80px;right:-120px;background:radial-gradient(circle,var(--pink) 0%,transparent 70%);}
+    body::after{width:360px;height:360px;bottom:-120px;left:-140px;background:radial-gradient(circle,var(--blue) 0%,transparent 70%);}
+    .blob-lav{position:fixed;z-index:-1;width:240px;height:240px;top:40%;right:-110px;border-radius:50%;
+      background:radial-gradient(circle,var(--lav) 0%,transparent 70%);filter:blur(40px);opacity:.6;}
+
+    h1,h2,h3,.btn,.chip,.ans,.step-label,.pill,.choice,.num,.code-box,summary{font-family:var(--font-head);}
+    .app{max-width:480px;margin:0 auto;padding:16px 16px 140px;}
+
+    /* ---------- หัว ---------- */
+    .brand{display:flex;align-items:center;gap:10px;margin:4px 0 10px;}
+    .logo{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;font-size:22px;
+      background:linear-gradient(135deg,var(--pink),var(--lav));box-shadow:0 6px 14px rgba(240,106,155,.28);transform:rotate(-6deg);}
+    .brand h1{font-size:18px;margin:0;font-weight:700;line-height:1.25;
+      background:linear-gradient(90deg,var(--pink-deep),#9B7BE8);-webkit-background-clip:text;background-clip:text;color:transparent;}
+    .brand small{display:block;font-family:var(--font-body);font-weight:500;color:var(--muted);font-size:12.5px;-webkit-text-fill-color:var(--muted);}
+    .test-badge{margin-left:auto;font-size:11px;background:#FFF2C6;color:#8A6A00;padding:3px 10px;border-radius:99px;display:none;font-family:var(--font-head);}
+
+    /* ---------- แถบความคืบหน้า ---------- */
+    .progress{position:sticky;top:0;z-index:5;padding:10px 0 12px;
+      background:linear-gradient(180deg,rgba(255,246,250,.96) 72%,rgba(255,246,250,0));}
+    .bar{position:relative;height:12px;border-radius:99px;background:#FBE9F1;box-shadow:inset 0 1px 3px rgba(240,106,155,.12);}
+    .bar>i{position:relative;display:block;height:100%;width:0;border-radius:99px;
+      background:linear-gradient(90deg,var(--pink),var(--lav),var(--blue));transition:width .6s cubic-bezier(.3,1.4,.5,1);}
+    .bar>i::after{content:"🍼";position:absolute;right:-12px;top:50%;transform:translateY(-50%) rotate(-20deg);font-size:20px;
+      filter:drop-shadow(0 2px 2px rgba(0,0,0,.12));}
+    .steps{display:flex;justify-content:space-between;margin-top:10px;}
+    .step-label{font-size:11.5px;color:#C6BDD0;display:flex;align-items:center;gap:3px;font-weight:600;white-space:nowrap;}
+    .step-label b{width:22px;height:22px;border-radius:9px;background:#F3E9F0;color:#fff;font-size:11px;display:grid;place-items:center;}
+    .step-label.on{color:var(--pink-deep);}
+    .step-label.on b{background:var(--pink-deep);box-shadow:0 3px 8px rgba(240,106,155,.35);}
+    .step-label.done{color:var(--mint-deep);}
+    .step-label.done b{background:var(--mint-deep);}
+
+    /* ---------- การ์ด ---------- */
+    .screen{display:none;animation:rise .45s cubic-bezier(.3,1.3,.5,1);}
+    .screen.active{display:block;}
+    @keyframes rise{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+    .card{background:rgba(255,255,255,.92);border-radius:26px;padding:20px 18px;margin-bottom:14px;
+      border:2px solid #fff;box-shadow:0 10px 28px rgba(240,106,155,.10);}
+    .hero{position:relative;overflow:hidden;text-align:center;
+      background:linear-gradient(140deg,#FFE3EE 0%,#F1E8FF 55%,#E1F3FD 100%);}
+    .hero::before{content:"☁️";position:absolute;font-size:34px;top:8px;left:12px;opacity:.85;animation:drift 6s ease-in-out infinite;}
+    .hero::after{content:"✨";position:absolute;font-size:20px;top:14px;right:18px;animation:twinkle 2.4s ease-in-out infinite;}
+    .hero .emoji{font-size:58px;line-height:1;display:inline-block;animation:bounce 2.6s ease-in-out infinite;}
+    .hero h2{margin:8px 0 6px;font-size:23px;color:var(--pink-deep);font-weight:700;}
+    .hero p{margin:0;color:#6F6480;}
+    .mini-hero{padding:16px 18px;display:flex;gap:12px;align-items:center;text-align:left;}
+    .mini-hero::before,.mini-hero::after{display:none;}
+    .mini-hero .sticker{font-size:40px;flex:none;animation:bounce 2.6s ease-in-out infinite;}
+    .mini-hero p{font-size:15.5px;}
+    .mini-hero b{color:var(--pink-deep);font-family:var(--font-head);}
+    @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+    @keyframes drift{0%,100%{transform:translateX(0)}50%{transform:translateX(10px)}}
+    @keyframes twinkle{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+    h3{font-size:18px;margin:0 0 12px;font-weight:700;color:var(--blue-deep);}
+
+    details{background:#FFF8FB;border-radius:18px;padding:12px 16px;border:1.5px dashed #F8CFE0;}
+    summary{cursor:pointer;font-weight:600;color:var(--pink-deep);list-style:none;}
+    summary::-webkit-details-marker{display:none;}
+    summary::after{content:' ▾';}
+    details[open] summary::after{content:' ▴';}
+    details ul{list-style:none;padding:0;margin:10px 0 0;font-size:15.5px;}
+    details li{position:relative;padding-left:26px;margin-bottom:8px;}
+    details li::before{content:"🌸";position:absolute;left:0;top:0;font-size:15px;}
+
+    /* ---------- ช่องกรอก ---------- */
+    .field{margin-bottom:20px;}
+    .field>label{display:block;font-weight:600;margin-bottom:8px;font-family:var(--font-head);}
+    .hint{font-size:13.5px;color:var(--muted);margin-top:6px;}
+    input[type=text],input[type=number]{width:100%;font:inherit;font-size:17px;padding:14px 16px;border-radius:18px;
+      border:2px solid var(--line);background:#FFFCFD;color:var(--text);transition:.2s;}
+    input::placeholder{color:#C9BFD2;}
+    input:focus{outline:none;border-color:var(--pink);background:#fff;box-shadow:0 0 0 5px rgba(255,179,203,.25);}
+    .chips{display:flex;flex-wrap:wrap;gap:8px;}
+    .chip{border:2px solid var(--line);background:#fff;border-radius:99px;padding:9px 16px;font-size:15px;font-weight:500;
+      color:var(--text);cursor:pointer;transition:.18s;}
+    .chip:active{transform:scale(.95);}
+    .chip.sel{background:linear-gradient(135deg,var(--pink-soft),var(--lav-soft));border-color:var(--pink);color:var(--pink-deep);
+      font-weight:600;box-shadow:0 4px 10px rgba(240,106,155,.18);animation:pop .3s;}
+    .chip.sel::before{content:"✓ ";}
+    .other-input{margin-top:10px;display:none;}
+    .chip-group{flex-basis:100%;font-size:13.5px;font-weight:600;color:var(--blue-deep);margin:8px 0 0;font-family:var(--font-head);}
+    .field.invalid>label{color:var(--warn);}
+    .field.invalid>label::after{content:" 💭";}
+    .field.invalid .chip,.field.invalid input{border-color:#FBC3D3;}
+    @keyframes pop{0%{transform:scale(.9)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+
+    .consent{display:grid;gap:10px;}
+    .consent .choice{display:flex;align-items:center;gap:12px;border:2px solid var(--line);border-radius:20px;
+      padding:15px 16px;background:#fff;cursor:pointer;font-size:16px;font-weight:600;text-align:left;color:var(--text);transition:.18s;}
+    .consent .choice .ico{font-size:24px;flex:none;}
+    .consent .choice .dot{margin-left:auto;width:24px;height:24px;border-radius:50%;border:2px solid #E2D5DE;flex:none;display:grid;place-items:center;}
+    .consent .choice.sel{border-color:var(--pink);background:var(--pink-soft);animation:pop .3s;}
+    .consent .choice.sel .dot{border-color:var(--pink-deep);background:var(--pink-deep);}
+    .consent .choice.sel .dot::after{content:"✓";color:#fff;font-size:13px;}
+    .consent .choice.no.sel{border-color:var(--blue);background:var(--blue-soft);}
+    .consent .choice.no.sel .dot{border-color:var(--blue-deep);background:var(--blue-deep);}
+
+    /* ---------- แบบทดสอบ ---------- */
+    .quiz-head{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 10px;}
+    .pill{font-size:13px;background:#fff;color:var(--blue-deep);padding:5px 12px;border-radius:99px;font-weight:600;
+      box-shadow:0 3px 10px rgba(75,166,214,.15);}
+    .q{background:#fff;border-radius:24px;padding:16px;margin-bottom:12px;border:2px solid #fff;
+      box-shadow:0 8px 20px rgba(155,123,232,.08);transition:border-color .2s;}
+    .q:nth-child(3n+1){background:linear-gradient(160deg,#fff 60%,#FFF1F6);}
+    .q:nth-child(3n+2){background:linear-gradient(160deg,#fff 60%,#F4EFFF);}
+    .q:nth-child(3n){background:linear-gradient(160deg,#fff 60%,#EEF8FD);}
+    .q.invalid{border-color:#FBC3D3;animation:wiggle .4s;}
+    @keyframes wiggle{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+    .q p{margin:0 0 12px;}
+    .num{display:inline-grid;place-items:center;min-width:32px;height:32px;padding:0 6px;border-radius:12px;margin-right:6px;
+      background:linear-gradient(135deg,var(--pink),var(--lav));color:#fff;font-size:14px;font-weight:700;transform:rotate(-4deg);}
+    .answers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+    .ans{border:2px solid var(--line);background:#fff;border-radius:18px;padding:10px 4px 9px;font-size:15px;font-weight:600;
+      color:var(--text);cursor:pointer;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:.18s;}
+    .ans .e{font-size:22px;line-height:1;}
+    .ans:active{transform:scale(.94);}
+    .ans.sel{animation:pop .3s;}
+    .ans.sel[data-v="ใช่"]{background:#E3F8EE;border-color:var(--mint);color:var(--mint-deep);}
+    .ans.sel[data-v="ไม่ใช่"]{background:var(--pink-soft);border-color:var(--pink);color:var(--pink-deep);}
+    .ans.sel[data-v="ไม่ทราบ"]{background:var(--lav-soft);border-color:var(--lav);color:#8A6AD8;}
+
+    /* ---------- ปุ่มล่าง ---------- */
+    .nav{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:14px 16px calc(14px + env(safe-area-inset-bottom));
+      background:linear-gradient(0deg,rgba(255,246,250,.98) 70%,rgba(255,246,250,0));}
+    .nav-inner{max-width:480px;margin:0 auto;display:flex;gap:10px;}
+    .btn{flex:1;border:none;border-radius:99px;padding:15px;font-size:17px;font-weight:700;cursor:pointer;transition:transform .12s;}
+    .btn:active{transform:scale(.96);}
+    .btn-primary{color:#fff;background:linear-gradient(135deg,#F7739F 0%,#FF9CB8 50%,#FFB59A 100%);
+      box-shadow:0 8px 20px rgba(247,115,159,.35);}
+    .btn-ghost{background:#fff;color:var(--muted);border:2px solid var(--line);flex:0 0 32%;}
+    .btn:disabled{opacity:.6;}
+    .close-hint{display:none;max-width:480px;margin:8px auto 0;text-align:center;font-size:13px;color:var(--muted);}
+
+    /* ---------- หน้าขอบคุณ ---------- */
+    .healing{position:relative;overflow:hidden;text-align:center;padding:34px 22px 28px;
+      background:linear-gradient(150deg,#FFD7E5 0%,#EADFFF 50%,#D3EEFB 100%);}
+    .healing .big{font-size:64px;display:inline-block;animation:heartbeat 1.5s ease-in-out infinite;}
+    @keyframes heartbeat{0%,100%{transform:scale(1)}15%{transform:scale(1.15)}30%{transform:scale(1)}45%{transform:scale(1.1)}}
+    .healing h2{font-size:24px;color:#D2507F;margin:10px 0;font-weight:700;}
+    .healing blockquote{position:relative;margin:18px 0;padding:18px 16px;background:rgba(255,255,255,.85);border-radius:20px;
+      font-size:17px;color:#5D5266;font-family:var(--font-head);}
+    .healing blockquote::before{content:"💌";position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:24px;}
+    .healing>*:not(.floaty){position:relative;z-index:1;}
+    .floaty{z-index:0;position:absolute;bottom:-30px;font-size:20px;opacity:0;animation:floatUp 6s linear infinite;pointer-events:none;}
+    @keyframes floatUp{0%{transform:translateY(0) rotate(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-460px) rotate(25deg);opacity:0}}
+    .code-box{display:none;margin-top:12px;background:#fff;border-radius:18px;padding:12px;font-weight:600;}
+    .code-box b{display:block;font-size:26px;color:var(--blue-deep);letter-spacing:2px;}
+
+    /* ---------- กำลังโหลด ---------- */
+    .loading{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;
+      background:rgba(255,246,250,.94);backdrop-filter:blur(4px);text-align:center;padding:24px;}
+    .loading.show{display:flex;}
+    .loader{position:relative;width:100px;height:100px;margin-bottom:18px;}
+    .loader span{position:absolute;inset:0;border-radius:50%;background:var(--pink);opacity:.35;animation:ripple 2s ease-out infinite;}
+    .loader span:nth-child(2){background:var(--lav);animation-delay:.65s;}
+    .loader span:nth-child(3){background:var(--blue);animation-delay:1.3s;}
+    .loader em{position:absolute;inset:0;display:grid;place-items:center;font-size:40px;font-style:normal;animation:bounce 1.2s ease-in-out infinite;}
+    @keyframes ripple{0%{transform:scale(.4);opacity:.6}100%{transform:scale(1.35);opacity:0}}
+    .loading p{font-family:var(--font-head);color:var(--pink-deep);margin:0;font-size:18px;font-weight:700;}
+    .loading small{color:var(--muted);margin-top:6px;font-size:14.5px;min-height:24px;}
+
+    .toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%) translateY(20px);opacity:0;z-index:30;
+      background:#fff;color:var(--text);padding:12px 18px;border-radius:99px;font-size:15px;font-weight:600;width:max-content;max-width:88vw;
+      box-shadow:0 10px 26px rgba(155,123,232,.25);border:2px solid var(--pink-soft);
+      transition:.35s cubic-bezier(.3,1.4,.5,1);pointer-events:none;text-align:center;font-family:var(--font-head);}
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  </style>
+</head>
+<body>
+<div class="blob-lav"></div>
+<div class="app">
+
+  <div class="brand">
+    <div class="logo">🍼</div>
+    <h1>BF Prachuap Model<small>นมแม่ ยาวิเศษสำหรับลูกน้อย</small></h1>
+    <span class="test-badge" id="testBadge">โหมดทดสอบ</span>
+  </div>
+
+  <div class="progress" id="progress">
+    <div class="bar"><i id="barFill"></i></div>
+    <div class="steps">
+      <span class="step-label" data-step="1"><b>1</b>ยินยอม</span>
+      <span class="step-label" data-step="2"><b>2</b>ข้อมูลคุณแม่</span>
+      <span class="step-label" data-step="3"><b>3</b>แบบทดสอบ</span>
+      <span class="step-label" data-step="4"><b>4</b>เสร็จแล้ว</span>
+    </div>
+  </div>
+
+  <!-- ================= ขั้นที่ 1 ================= -->
+  <section class="screen active" id="s1">
+    <div class="card hero">
+      <div class="emoji">🤱</div>
+      <h2>สวัสดีค่ะคุณแม่ 💕</h2>
+      <p>ช่วงที่ลูกน้อยต้องนอนโรงพยาบาล คุณแม่อาจรู้สึกเหนื่อยและกังวล
+        ไม่เป็นไรเลยนะคะ ทีมพยาบาลอยู่ตรงนี้ เพื่อดูแลคุณแม่และน้องไปด้วยกันค่ะ</p>
+    </div>
+
+    <div class="card">
+      <h3>📋 คำชี้แจงโครงการ</h3>
+      <!-- ✏️ แก้ข้อความด้านล่างให้ตรงกับเอกสารชี้แจงที่ผ่านการรับรองจริยธรรม -->
+      <details open>
+        <summary>อ่านรายละเอียดโครงการ</summary>
+        <ul>
+          <li>โครงการนี้มุ่งส่งเสริมให้ทารกป่วยได้รับนมแม่ ซึ่งเปรียบเสมือน "ยา" ที่มีเพียงแม่เท่านั้นที่ผลิตได้</li>
+          <li>คุณแม่จะได้ทำแบบสอบถามข้อมูลทั่วไปและแบบทดสอบความรู้ 20 ข้อ (ใช้เวลาประมาณ 10 นาที)</li>
+          <li>คุณแม่จะได้รับวิดีโอความรู้และการติดตามผลผ่าน LINE OA เมื่อลูกอายุ 1, 2, 4 และ 6 เดือน</li>
+          <li>ข้อมูลของคุณแม่จะถูกเก็บเป็นความลับ และใช้เพื่อการวิจัยเท่านั้น</li>
+          <li>การเข้าร่วมเป็นไปโดยสมัครใจ คุณแม่ถอนตัวได้ทุกเมื่อ โดยไม่มีผลต่อการรักษาของลูก</li>
+        </ul>
+      </details>
+    </div>
+
+    <div class="card">
+      <div class="field" id="f-motherName">
+        <label for="motherName">👩 ข้าพเจ้า (ชื่อ-นามสกุล มารดา)</label>
+        <input type="text" id="motherName" placeholder="เช่น นางสาวสมใจ ใจดี" autocomplete="name">
+      </div>
+      <div class="field" id="f-babyName">
+        <label for="babyName">👶 ในฐานะผู้แทนโดยชอบธรรมของทารก</label>
+        <input type="text" id="babyName" placeholder="ชื่อ-นามสกุลน้อง หรือ บุตรของ...">
+        <div class="hint">ถ้าน้องยังไม่มีชื่อ พิมพ์ว่า "บุตรของ (ชื่อคุณแม่)" ได้เลยค่ะ</div>
+      </div>
+      <div class="field" id="f-consent">
+        <label>💌 คำประกาศความยินยอม</label>
+        <div class="hint" style="margin:-2px 0 10px">ข้าพเจ้าได้รับทราบและเข้าใจรายละเอียดของโครงการวิจัย
+          รวมถึงวัตถุประสงค์และการเก็บรักษาข้อมูลส่วนบุคคลเป็นอย่างดี และขอระบุความประสงค์ดังนี้</div>
+        <div class="consent">
+          <button type="button" class="choice yes" data-v="ยินยอม"><span class="ico">💗</span>ยินยอมเข้าร่วมโครงการ<span class="dot"></span></button>
+          <button type="button" class="choice no" data-v="ไม่ยินยอม"><span class="ico">🤍</span>ไม่ยินยอมเข้าร่วมโครงการ<span class="dot"></span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ขั้นที่ 2 ================= -->
+  <section class="screen" id="s2">
+    <div class="card hero mini-hero">
+      <span class="sticker">🌷</span>
+      <p><b>ขอรู้จักคุณแม่อีกนิดนะคะ</b><br>ไม่มีคำตอบถูกหรือผิด ตอบตามจริงได้เลยค่ะ</p>
+    </div>
+    <div class="card" id="profileFields"><!-- สร้างด้วย JavaScript --></div>
+  </section>
+
+  <!-- ================= ขั้นที่ 3 ================= -->
+  <section class="screen" id="s3">
+    <div class="card hero mini-hero">
+      <span class="sticker">📖</span>
+      <p><b>แบบทดสอบความรู้ก่อนเรียน</b><br>ตอบตามที่เข้าใจได้เลย ไม่ต้องกังวลเรื่องคะแนนนะคะ
+        ถ้าไม่แน่ใจ เลือก "ไม่ทราบ" ได้ค่ะ</p>
+    </div>
+    <div class="quiz-head">
+      <h3 style="margin:0">ชุดที่ <span id="pageNo">1</span> จาก 4</h3>
+      <span class="pill" id="answeredPill">ตอบแล้ว 0/20</span>
+    </div>
+    <div id="quizPage"></div>
+  </section>
+
+  <!-- ================= ขั้นที่ 4 ================= -->
+  <section class="screen" id="s4">
+    <div class="card healing" id="healingCard">
+      <div class="big">💗</div>
+      <h2 id="thanksTitle">ขอบคุณคุณแม่มากนะคะ</h2>
+      <p id="thanksText">ลงทะเบียนเรียบร้อยแล้วค่ะ</p>
+      <blockquote id="healingMsg"></blockquote>
+      <div class="code-box" id="codeBox">รหัสประจำตัวของคุณแม่<b id="codeText"></b></div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ปุ่มล่าง -->
+<div class="nav" id="nav">
+  <div class="nav-inner">
+    <button class="btn btn-ghost" id="btnBack" type="button">ย้อนกลับ</button>
+    <button class="btn btn-primary" id="btnNext" type="button">ถัดไป</button>
+  </div>
+  <p class="close-hint" id="closeHint">หรือกดปุ่ม X มุมขวาบนเพื่อกลับเข้าแชท</p>
+</div>
+
+<!-- กำลังโหลด -->
+<div class="loading" id="loading">
+  <div class="loader"><span></span><span></span><span></span><em>🍼</em></div>
+  <p>กำลังบันทึกข้อมูล...</p>
+  <small id="loadingMsg">ขอบคุณที่ใช้เวลาเพื่อลูกนะคะ</small>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+  // ======================= ตั้งค่า (แก้ตรงนี้) =======================
+  const LIFF_ID        = "2011084111-zw20kdNZ";
+  const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzKd8_TFqplhKBblC_T7AawhNy2Pr3p9VePEvqBUtc-_aZtynG0j5A47ymH0P4p-bih/exec";   // URL ของ Apps Script ที่ลงท้ายด้วย /exec
+
+  // ตัวเลือกในขั้นที่ 2 — แก้ให้ตรงกับตัวเลือกในแบบฟอร์มเดิมได้
+  // other: true = มีตัวเลือก "อื่นๆ (ระบุ)"
+  // multi: true = เลือกได้มากกว่า 1 ข้อ (บันทึกลงชีตคั่นด้วย ", ")
+  // exclusive = ตัวเลือกที่ถ้ากดแล้วจะล้างข้ออื่นทิ้ง (เช่น "ไม่เคยได้รับ")
+  const PROFILE_FIELDS = [
+    { key:"age", label:"🎂 อายุ (ปี)", type:"number" },
+    { key:"education", label:"🎓 ระดับการศึกษาสูงสุด",
+      options:["ประถมศึกษา","มัธยมต้น","มัธยมปลาย","ปวช./ปวส.","ปริญญาตรี","สูงกว่าปริญญาตรี"] },
+    { key:"occupation", label:"💼 อาชีพหลัก", other:true,
+      options:["แม่บ้าน","รับจ้างทั่วไป","ค้าขาย/ธุรกิจส่วนตัว","เกษตรกร/ประมง","พนักงานบริษัท","รับราชการ/รัฐวิสาหกิจ"] },
+    { key:"delivery", label:"🏥 วิธีการคลอด",
+      options:["คลอดปกติ","ผ่าตัดคลอด","คลอดโดยใช้เครื่องมือช่วย"] },
+    { key:"complication", label:"🩺 ภาวะแทรกซ้อนหลังคลอด", other:true,
+      options:["ไม่มี","ตกเลือดหลังคลอด","ความดันโลหิตสูง","เบาหวาน","ติดเชื้อ"] },
+    { key:"gravida", label:"🤰 จำนวนการตั้งครรภ์",
+      options:["ครรภ์ที่ 1","ครรภ์ที่ 2","ครรภ์ที่ 3","ครรภ์ที่ 4 ขึ้นไป"] },
+    { key:"bfExperience", label:"🍼 ประสบการณ์การเลี้ยงลูกด้วยนมแม่",
+      options:["ไม่เคย","เคย น้อยกว่า 6 เดือน","เคย 6 เดือนขึ้นไป"] },
+    { key:"sickInfantExperience", label:"👶 ประสบการณ์การดูแลทารกป่วยในครอบครัว",
+      options:["ไม่เคยดูแลทารกป่วย","เคยดูแลทารกป่วยมาก่อน"] },
+    { key:"support", label:"🤝 บุคคลหลักที่ช่วยสนับสนุนคุณแม่ในการให้นมแม่", other:true,
+      options:["สามี","มารดาของคุณแม่","ญาติ","ไม่มี"] },
+    { key:"priorKnowledge", label:"📚 คุณแม่เคยได้รับความรู้เรื่องนมแม่ในทารกป่วยจากช่องทางใดบ้าง",
+      multi:true, exclusive:["ไม่เคยได้รับ"], other:true,
+      // ⚠️ ถ้าแก้ชื่อตัวเลือก ต้องแก้ KNOWLEDGE_OPTIONS ใน Code.gs ให้ตรงกันด้วย
+      options:[
+        "ไม่เคยได้รับ",
+        { group:"🏥 จากบุคลากรหรือคนรอบตัว" },
+        "โรงพยาบาลนี้","โรงพยาบาลอื่น/คลินิก","ครอบครัว/ญาติ/เพื่อน",
+        { group:"📱 ค้นหาเองจากสื่อออนไลน์" },
+        "YouTube","TikTok","Facebook (เพจ/กลุ่มคุณแม่)","LINE (กลุ่ม/LINE OA)","เว็บไซต์/Google","แอปพลิเคชันสุขภาพ/แม่และเด็ก"
+      ] }
+  ];
+
+  const QUESTIONS = [
+    'น้ำนมแม่คือ "ยา" สำหรับลูกที่ป่วยใน NICU เนื่องจากในน้ำนมแม่มีสารภูมิคุ้มกันพิเศษช่วยลดการติดเชื้อในกระแสเลือดและลำไส้เน่า',
+    'หากคุณแม่ต้องการให้ร่างกายเริ่มต้นการสร้างน้ำนม คุณแม่ควรเริ่มบีบน้ำนมครั้งแรกภายใน 2-6 ชั่วโมงแรกหลังคลอด แม้จะยังไม่เห็นน้ำนมไหลออกมาก็ตาม',
+    'เพื่อให้ร่างกาย "ผลิตน้ำนมได้ต่อเนื่อง" และมีปริมาณเพียงพอสำหรับลูกที่ป่วย คุณแม่ควรบีบน้ำนมทุก 2-3 ชั่วโมง (8-12 ครั้งต่อวัน) ทั้งกลางวันและกลางคืน',
+    '"การป้ายปากด้วยหัวน้ำนม" ช่วยให้ลูกจำกลิ่นนมแม่ได้และไม่ร้องกวน แม้ทารกงดน้ำงดอาหาร',
+    'การป้ายปากลูกด้วยน้ำนมแม่ เป็นการส่งต่อภูมิคุ้มกันให้ทารกผ่านทางเยื่อบุปากโดยตรง แม้ลูกยังกินไม่ได้',
+    'การทำ "เนื้อแนบเนื้อ (Skin-to-Skin)" กับลูกที่ยังใส่เครื่องช่วยหายใจ ห้ามทำเด็ดขาดจนกว่าลูกจะถอดสายออกทั้งหมดเพราะสายอาจหลุดได้',
+    '"การดูดเต้าเปล่า" ในช่วงที่ลูกยังรับนมทางสายยาง ช่วยให้ลูกเรียนรู้ความรู้สึกอิ่มไปพร้อมกับการดูดนม',
+    'ก่อนที่จะให้ลูก "ฝึกดูดเต้าเปล่า" คุณแม่ต้องบีบระบายน้ำนมออกให้เหลือน้อยที่สุดก่อน เพื่อไม่ให้น้ำนมพุ่งออกมาขณะลูกดูด ทำให้ลูกสำลักเพราะยังกลืนไม่เก่ง',
+    'ถ้าลูกงับหัวนมได้ถูกต้อง ลูกดูดเป็นจังหวะสั้นๆ ถี่ๆ และมีเสียงดัง "จ๊วบ" เป็นระยะ',
+    '"กฎเหล็ก" ในการชั่งน้ำหนักลูกก่อนและหลังดูดนม (Test Weight) เพื่อให้รู้ปริมาณนมที่ลูกกินจริงคือ ห้ามเปลี่ยนผ้าอ้อมหรือเปลี่ยนเสื้อผ้าลูกระหว่างการชั่งทั้งสองครั้ง',
+    'หากผลการชั่งน้ำหนัก (Test Weight) พบว่าลูกดูดนมได้น้อยกว่าปริมาณที่คุณหมอสั่ง คุณแม่ไม่ต้องทำอะไรเพิ่มเพราะลูกได้รับนมจากเต้าไปบ้างแล้วถือว่าเพียงพอ',
+    'การขนส่งน้ำนมแม่จากบ้านมาโรงพยาบาล คุณแม่ควรใส่ในกระติกน้ำแข็งหรือกระเป๋าเก็บความเย็นที่มีน้ำแข็งตลอดเวลา เพื่อรักษา "คุณภาพยา" ในน้ำนมลูก',
+    'คุณแม่ต้องเขียน "เวลาที่บีบ" ที่ข้างถุงน้ำนม เพื่อให้ลูกได้รับนมที่สดใหม่ที่สุดก่อนนมเก่า และป้องกันการสลับถุงนม',
+    'หากคุณแม่รู้สึกว่า "น้ำนมเริ่มลดลง" คุณแม่ควรหยุดบีบนมสัก 1 วันเพื่อให้เต้านมได้พักสะสมน้ำนม',
+    'ทารกควรถ่ายอย่างน้อยวันละ 1 ครั้ง และปัสสาวะอย่างน้อย 2 ครั้งต่อวันจึงจะถือว่าลูกได้รับนมเพียงพอ',
+    '"การเลี้ยงลูกด้วยนมแม่อย่างเดียว 6 เดือน" สำหรับลูกที่ป่วย คือ แม่ให้ลูกกินนมแม่เพียงอย่างเดียว และไม่ให้น้ำหรืออาหารอื่น ยกเว้นยาตามหมอสั่ง',
+    'ลูกนอนหลับยาวเกิน 4 ชั่วโมงโดยไม่ตื่น แปลว่าลูกได้รับนมแม่เพียงพอแล้ว',
+    'ก่อนกลับบ้าน หากลูกยังต้องกินนมผ่านสายยาง แม่ต้องสาธิตวิธีการตรวจสอบตำแหน่งสายยางและการประเมินอาการสำลักได้',
+    'ประโยชน์สูงสุดของการปรึกษาพยาบาลผ่าน Line OA เมื่อกลับบ้านไปแล้ว เพื่อให้คุณแม่เพื่อแจ้งยอดน้ำนมที่แม่สามารถผลิตได้ในแต่ละวัน',
+    'เป้าหมายสูงสุดของการที่คุณแม่มุ่งมั่นให้นมแม่แก่ลูกที่ป่วยคือลูกได้รับสารอาหารและภูมิคุ้มกันที่ดีที่สุดเพื่อสุขภาพที่ยั่งยืน'
+  ];
+
+  const HEALING_MESSAGES = [
+    "ทุกหยดน้ำนมที่คุณแม่ตั้งใจบีบ คือพลังที่ส่งไปถึงลูกเสมอ คุณแม่เก่งมากแล้วค่ะ 🌸",
+    "คุณแม่ไม่ได้อยู่คนเดียวนะคะ ทีมพยาบาลพร้อมอยู่เคียงข้างคุณแม่และน้องทุกวัน 🤍",
+    "ความรักของแม่คือยาที่ดีที่สุด และคุณแม่กำลังมอบสิ่งนั้นให้ลูกอยู่ทุกวินาทีค่ะ 💗",
+    "พักผ่อนบ้าง ดื่มน้ำเยอะๆ ดูแลตัวเองด้วยนะคะ เพราะคุณแม่สำคัญกับลูกที่สุดค่ะ 🌷"
+  ];
+
+  // ข้อความให้กำลังใจเมื่อทำแบบทดสอบจบแต่ละชุด
+  const CHEERS = ["เก่งมากเลยค่ะ ✨ ไปต่อกันเลย", "ครึ่งทางแล้วค่ะ 💪 สู้ๆ นะคะ", "อีกชุดเดียวเท่านั้นค่ะ 🌈"];
+  // =================================================================
+
+  const ANSWER_OPTIONS = [
+    { v:"ใช่", e:"🙆‍♀️" }, { v:"ไม่ใช่", e:"🙅‍♀️" }, { v:"ไม่ทราบ", e:"🤔" }
+  ];
+  const QUIZ_PER_PAGE = 5;
+  const QUIZ_PAGES = Math.ceil(QUESTIONS.length / QUIZ_PER_PAGE);
+
+  const state = {
+    step: 1, quizPage: 0, consent: "", answers: new Array(QUESTIONS.length).fill(""),
+    profile: {}, lineUserId: "TEST_MODE", submitting: false
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  // ---------------- LINE LIFF ----------------
+  async function initLiff() {
+    const testMode = () => { state.lineUserId = "TEST_MODE"; $("testBadge").style.display = "inline-block"; };
+    if (typeof liff === "undefined" || LIFF_ID.indexOf("ใส่") === 0) return testMode();
+    try {
+      await Promise.race([
+        liff.init({ liffId: LIFF_ID }),
+        new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 8000))
+      ]);
+      if (liff.isLoggedIn()) {
+        const p = await liff.getProfile();
+        state.lineUserId = p.userId || "TEST_MODE";
+        if (!p.userId) testMode();
+      } else {
+        testMode(); // เปิดนอกแอป LINE → โหมดทดสอบ (ให้พยาบาลเทสบนคอมได้)
+      }
+    } catch (err) {
+      console.warn("LIFF init:", err);
+      testMode();
+    }
+  }
+
+  // ---------------- สร้างหน้าขั้นที่ 2 ----------------
+  function buildProfile() {
+    $("profileFields").innerHTML = PROFILE_FIELDS.map(f => {
+      if (f.type === "number") {
+        return `<div class="field" id="f-${f.key}">
+          <label for="in-${f.key}">${esc(f.label)}</label>
+          <input type="number" inputmode="numeric" id="in-${f.key}" data-key="${f.key}" min="12" max="60" placeholder="เช่น 28">
+        </div>`;
+      }
+      const opts = f.options.map(o => typeof o === "object"
+        ? `<div class="chip-group">${esc(o.group)}</div>`
+        : `<button type="button" class="chip" data-key="${f.key}" data-v="${esc(o)}">${esc(o)}</button>`).join("");
+      const other = f.other ? `<button type="button" class="chip" data-key="${f.key}" data-v="__other">อื่นๆ</button>` : "";
+      const otherInput = f.other ? `<input type="text" class="other-input" id="other-${f.key}" placeholder="โปรดระบุ">` : "";
+      const multiHint = f.multi ? `<div class="hint" style="margin:-4px 0 8px">✨ เลือกได้มากกว่า 1 ข้อ</div>` : "";
+      return `<div class="field" id="f-${f.key}"><label>${esc(f.label)}</label>${multiHint}
+        <div class="chips">${opts}${other}</div>${otherInput}</div>`;
+    }).join("");
+
+    $("profileFields").addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      const key = chip.dataset.key;
+      const field = PROFILE_FIELDS.find(f => f.key === key);
+      const v = chip.dataset.v;
+      let otherOn;
+
+      if (field.multi) {
+        let sel = Array.isArray(state.profile[key]) ? state.profile[key].slice() : [];
+        const excl = field.exclusive || [];
+        if (sel.includes(v)) sel = sel.filter(x => x !== v);               // กดซ้ำ = ยกเลิก
+        else if (excl.includes(v)) sel = [v];                               // ข้อพิเศษ = ล้างข้ออื่น
+        else sel = sel.filter(x => !excl.includes(x)).concat(v);
+        state.profile[key] = sel;
+        document.querySelectorAll(`.chip[data-key="${key}"]`).forEach(c => c.classList.toggle("sel", sel.includes(c.dataset.v)));
+        otherOn = sel.includes("__other");
+      } else {
+        document.querySelectorAll(`.chip[data-key="${key}"]`).forEach(c => c.classList.remove("sel"));
+        chip.classList.add("sel");
+        state.profile[key] = v;
+        otherOn = v === "__other";
+      }
+
+      const other = $("other-" + key);
+      if (other) {
+        other.style.display = otherOn ? "block" : "none";
+        if (otherOn && v === "__other") other.focus();
+      }
+      $("f-" + key).classList.remove("invalid");
+    });
+    $("profileFields").addEventListener("input", (e) => {
+      const f = e.target.closest(".field");
+      if (f) f.classList.remove("invalid");
+    });
+  }
+
+  function readProfile() {
+    const out = {};
+    PROFILE_FIELDS.forEach(f => {
+      if (f.type === "number") out[f.key] = $("in-" + f.key).value.trim();
+      else if (f.multi) {
+        const sel = Array.isArray(state.profile[f.key]) ? state.profile[f.key] : [];
+        out[f.key] = f.options.filter(o => typeof o === "string" && sel.includes(o))                 // เรียงตามลำดับตัวเลือก
+          .concat(sel.includes("__other") ? ["อื่นๆ: " + $("other-" + f.key).value.trim()] : [])
+          .join(", ");
+      }
+      else if (state.profile[f.key] === "__other") out[f.key] = "อื่นๆ: " + $("other-" + f.key).value.trim();
+      else out[f.key] = state.profile[f.key] || "";
+    });
+    return out;
+  }
+
+  // ---------------- สร้างหน้าแบบทดสอบ ----------------
+  function renderQuizPage() {
+    const start = state.quizPage * QUIZ_PER_PAGE;
+    const items = QUESTIONS.slice(start, start + QUIZ_PER_PAGE);
+    $("pageNo").textContent = state.quizPage + 1;
+    $("quizPage").innerHTML = items.map((q, j) => {
+      const i = start + j;
+      const btns = ANSWER_OPTIONS.map(o =>
+        `<button type="button" class="ans ${state.answers[i] === o.v ? "sel" : ""}" data-i="${i}" data-v="${o.v}"><span class="e">${o.e}</span>${o.v}</button>`).join("");
+      return `<div class="q" id="q-${i}"><p><span class="num">${i + 1}</span>${esc(q)}</p><div class="answers">${btns}</div></div>`;
+    }).join("");
+    updateAnsweredPill();
+  }
+
+  $("quizPage").addEventListener("click", (e) => {
+    const b = e.target.closest(".ans");
+    if (!b) return;
+    const i = +b.dataset.i;
+    state.answers[i] = b.dataset.v;
+    b.parentElement.querySelectorAll(".ans").forEach(x => x.classList.toggle("sel", x === b));
+    $("q-" + i).classList.remove("invalid");
+    updateAnsweredPill();
+    updateProgress();
+  });
+
+  function updateAnsweredPill() {
+    $("answeredPill").textContent = `ตอบแล้ว ${state.answers.filter(Boolean).length}/${QUESTIONS.length} ✏️`;
+  }
+
+  // ---------------- ความยินยอม ----------------
+  document.querySelectorAll(".consent .choice").forEach(btn => btn.addEventListener("click", () => {
+    document.querySelectorAll(".consent .choice").forEach(b => b.classList.toggle("sel", b === btn));
+    state.consent = btn.dataset.v;
+    $("f-consent").classList.remove("invalid");
+    updateNav();
+  }));
+  ["motherName", "babyName"].forEach(id => $(id).addEventListener("input", () => $("f-" + id).classList.remove("invalid")));
+
+  // ---------------- ตรวจข้อมูลแต่ละขั้น ----------------
+  function validateStep1() {
+    let firstBad = null;
+    const mark = (id, bad) => { $(id).classList.toggle("invalid", bad); if (bad && !firstBad) firstBad = $(id); };
+    mark("f-motherName", !$("motherName").value.trim());
+    mark("f-babyName", !$("babyName").value.trim());
+    mark("f-consent", !state.consent);
+    if (firstBad) { firstBad.scrollIntoView({ behavior: "smooth", block: "center" }); toast("กรอกข้อมูลให้ครบอีกนิดนะคะ 💕"); }
+    return !firstBad;
+  }
+
+  function validateStep2() {
+    const p = readProfile();
+    let firstBad = null;
+    PROFILE_FIELDS.forEach(f => {
+      let bad = !p[f.key] || /อื่นๆ: (,|$)/.test(p[f.key]);
+      if (f.type === "number") { const n = +p[f.key]; bad = !p[f.key] || n < 12 || n > 60; }
+      $("f-" + f.key).classList.toggle("invalid", bad);
+      if (bad && !firstBad) firstBad = $("f-" + f.key);
+    });
+    if (firstBad) { firstBad.scrollIntoView({ behavior: "smooth", block: "center" }); toast("ยังเหลือข้อที่ยังไม่ได้ตอบค่ะ 🌷"); }
+    return !firstBad;
+  }
+
+  function validateQuizPage() {
+    const start = state.quizPage * QUIZ_PER_PAGE;
+    let firstBad = null;
+    for (let i = start; i < Math.min(start + QUIZ_PER_PAGE, QUESTIONS.length); i++) {
+      const bad = !state.answers[i];
+      $("q-" + i).classList.toggle("invalid", bad);
+      if (bad && !firstBad) firstBad = $("q-" + i);
+    }
+    if (firstBad) { firstBad.scrollIntoView({ behavior: "smooth", block: "center" }); toast("ตอบให้ครบทุกข้อก่อนนะคะ ✏️"); }
+    return !firstBad;
+  }
+
+  // ---------------- เปลี่ยนหน้า ----------------
+  function showStep(n) {
+    state.step = n;
+    document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === "s" + n));
+    if (n === 3) renderQuizPage();
+    updateProgress();
+    updateNav();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function updateProgress() {
+    let pct;
+    if (state.step === 1) pct = 8;
+    else if (state.step === 2) pct = 30;
+    else if (state.step === 3) pct = 45 + 45 * (state.answers.filter(Boolean).length / QUESTIONS.length);
+    else pct = 100;
+    $("barFill").style.width = `calc(${pct}% - ${pct === 100 ? 12 : 0}px)`;
+    document.querySelectorAll(".step-label").forEach(el => {
+      const s = +el.dataset.step;
+      el.classList.toggle("on", s === state.step && state.step !== 4);
+      el.classList.toggle("done", s < state.step || state.step === 4);
+    });
+  }
+
+  function updateNav() {
+    const back = $("btnBack"), next = $("btnNext");
+    back.style.display = (state.step === 1 || state.step === 4) ? "none" : "block";
+    $("closeHint").style.display = state.step === 4 ? "block" : "none";
+    if (state.step === 1) next.textContent = state.consent === "ไม่ยินยอม" ? "ส่งคำตอบ 💌" : "ไปต่อกันเลย →";
+    else if (state.step === 2) next.textContent = "ถัดไป →";
+    else if (state.step === 3) next.textContent = state.quizPage < QUIZ_PAGES - 1 ? "ชุดถัดไป →" : "ส่งแบบทดสอบ 💌";
+    else next.textContent = "กลับสู่แชท LINE 💬";
+  }
+
+  $("btnNext").addEventListener("click", () => {
+    if (state.submitting) return;
+    if (state.step === 1) {
+      if (!validateStep1()) return;
+      if (state.consent === "ไม่ยินยอม") return submit();
+      return showStep(2);
+    }
+    if (state.step === 2) {
+      if (!validateStep2()) return;
+      return showStep(3);
+    }
+    if (state.step === 3) {
+      if (!validateQuizPage()) return;
+      if (state.quizPage < QUIZ_PAGES - 1) {
+        toast(CHEERS[state.quizPage] || "เก่งมากค่ะ ✨");
+        state.quizPage++;
+        renderQuizPage(); updateNav(); window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+      return submit();
+    }
+    if (state.step === 4) closeApp();
+  });
+
+  $("btnBack").addEventListener("click", () => {
+    if (state.step === 3 && state.quizPage > 0) {
+      state.quizPage--;
+      renderQuizPage(); updateNav(); window.scrollTo({ top: 0, behavior: "smooth" });
+    } else if (state.step > 1) {
+      showStep(state.step - 1);
+    }
+  });
+
+  // ---------------- ส่งข้อมูลไป Code.gs ----------------
+  let loadingTimer = null;
+  function setLoading(on) {
+    $("loading").classList.toggle("show", on);
+    const msgs = ["ขอบคุณที่ใช้เวลาเพื่อลูกนะคะ", "อีกนิดเดียวค่ะ...", "คุณแม่เก่งมากเลยค่ะ 💗"];
+    clearInterval(loadingTimer);
+    if (on) {
+      let k = 0;
+      $("loadingMsg").textContent = msgs[0];
+      loadingTimer = setInterval(() => { k = (k + 1) % msgs.length; $("loadingMsg").textContent = msgs[k]; }, 2200);
+    }
+  }
+
+  function submit() {
+    if (state.submitting) return;
+    state.submitting = true;
+    $("btnNext").disabled = true;
+    setLoading(true);
+
+    const consented = state.consent === "ยินยอม";
+    const payload = Object.assign({
+      motherName: $("motherName").value.trim(),
+      babyName: $("babyName").value.trim(),
+      consent: state.consent,
+      lineUserId: state.lineUserId,
+      answers: consented ? state.answers : []
+    }, consented ? readProfile() : {});
+
+    sendToSheet(payload)
+      .then((res) => {
+        setLoading(false);
+        state.submitting = false;
+        $("btnNext").disabled = false;
+        showThanks(res);
+      })
+      .catch((err) => {
+        console.error(err);
+        setLoading(false);
+        state.submitting = false;
+        $("btnNext").disabled = false;
+        toast("บันทึกไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วกดส่งอีกครั้งนะคะ 🙏");
+      });
+  }
+
+  // ส่ง JSON ไป Apps Script (text/plain = ไม่ติด CORS preflight)
+  async function sendToSheet(payload) {
+    if (GAS_WEBAPP_URL.indexOf("ใส่") === 0) throw new Error("ยังไม่ได้ใส่ GAS_WEBAPP_URL");
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 45000);
+    try {
+      const resp = await fetch(GAS_WEBAPP_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload),
+        redirect: "follow",
+        signal: ctrl.signal
+      });
+      const text = await resp.text();
+      let data;
+      try { data = JSON.parse(text); } catch (e) { throw new Error("ตอบกลับไม่ใช่ JSON: " + text.slice(0, 120)); }
+      if (!data.ok) throw new Error(data.error || "บันทึกไม่สำเร็จ");
+      return data;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function showThanks(res) {
+    const msg = HEALING_MESSAGES[Math.floor(Math.random() * HEALING_MESSAGES.length)];
+    if (res.consented) {
+      $("thanksTitle").textContent = "ขอบคุณคุณแม่มากนะคะ";
+      $("thanksText").textContent = "ลงทะเบียนเรียบร้อยแล้วค่ะ 🎉 เราจะส่งวิดีโอความรู้และติดตามดูแลผ่าน LINE นี้นะคะ";
+      if (res.bfCode) { $("codeText").textContent = res.bfCode; $("codeBox").style.display = "block"; }
+    } else {
+      $("thanksTitle").textContent = "ขอบคุณที่สละเวลานะคะ";
+      $("thanksText").textContent = "เราเคารพการตัดสินใจของคุณแม่ค่ะ การดูแลน้องจะเป็นไปตามปกติทุกอย่าง";
+    }
+    $("healingMsg").textContent = msg;
+    sprinkleHearts();
+    $("toast").classList.remove("show");
+    showStep(4);
+  }
+
+  // หัวใจลอยขึ้นในการ์ดขอบคุณ
+  function sprinkleHearts() {
+    const card = $("healingCard");
+    const icons = ["💗", "🩷", "🤍", "✨", "🌸", "💕"];
+    for (let k = 0; k < 12; k++) {
+      const s = document.createElement("span");
+      s.className = "floaty";
+      s.textContent = icons[k % icons.length];
+      s.style.left = (5 + Math.random() * 90) + "%";
+      s.style.animationDelay = (Math.random() * 5) + "s";
+      s.style.fontSize = (14 + Math.random() * 12) + "px";
+      card.appendChild(s);
+    }
+  }
+
+  function closeApp() {
+    try {
+      if (typeof liff !== "undefined" && liff.isInClient && liff.isInClient()) { liff.closeWindow(); return; }
+    } catch (e) { console.warn(e); }
+    toast("ปิดหน้านี้ได้เลยค่ะ ขอบคุณนะคะ 💗");
+  }
+
+  // ---------------- แจ้งเตือนสั้นๆ ----------------
+  let toastTimer = null;
+  function toast(text) {
+    const t = $("toast");
+    t.textContent = text;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+  }
+
+  // ---------------- เริ่มต้น ----------------
+  buildProfile();
+  updateProgress();
+  updateNav();
+  initLiff();
+</script>
+</body>
+</html>
