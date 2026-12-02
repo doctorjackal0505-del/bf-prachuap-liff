@@ -135,7 +135,14 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 function gasPost(payload){
   // ใช้ text/plain เพื่อไม่ให้เกิด CORS preflight (Apps Script ไม่รองรับ OPTIONS)
   return fetch(GAS_WEBAPP_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(payload)})
-    .then(r => r.json());
+    .then(async r => {
+      const txt = await r.text();
+      try { return JSON.parse(txt); }
+      catch (e) {
+        const hint = /<html|<!doctype/i.test(txt) ? "เซิร์ฟเวอร์ตอบเป็นหน้าเว็บแทน JSON (มักเกิดจากยังไม่ได้ Deploy เวอร์ชันใหม่ หรือสิทธิ์ Web App ไม่ใช่ Anyone)" : "ตอบกลับไม่ใช่ JSON: " + txt.slice(0, 120);
+        throw new Error(hint);
+      }
+    });
 }
 
 function render(){
@@ -209,7 +216,7 @@ async function submit(){
     else throw new Error((res && res.message) || "ส่งไม่สำเร็จ");
   }catch(err){
     submitting = false; btn.disabled = false; btn.textContent = "💌 ส่งแบบประเมิน";
-    $("err").textContent = "ส่งไม่สำเร็จ: " + (err.message || err) + " — กรุณาตรวจสอบอินเทอร์เน็ตแล้วกดส่งอีกครั้งค่ะ (คำตอบยังอยู่ครบ)";
+    $("err").textContent = "ส่งไม่สำเร็จ: " + ((err && err.message === "Failed to fetch") ? "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ (ตรวจ GAS_WEBAPP_URL และการตั้งค่า Deploy)" : (err.message || err)) + " — กรุณาตรวจสอบอินเทอร์เน็ตแล้วกดส่งอีกครั้งค่ะ (คำตอบยังอยู่ครบ)";
   }
 }
 
