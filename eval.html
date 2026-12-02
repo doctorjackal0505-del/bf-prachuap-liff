@@ -213,7 +213,7 @@ async function submit(){
   try{
     const res = await gasPost(payload);
     if (res && res.ok){ $("app").classList.add("hidden"); $("done").classList.remove("hidden"); window.scrollTo({top:0}); }
-    else throw new Error((res && res.message) || "ส่งไม่สำเร็จ");
+    else throw new Error((res && res.message) || ("เซิร์ฟเวอร์ตอบกลับว่า " + JSON.stringify(res).slice(0, 150) + " — Code.gs ยังไม่รู้จัก saveEvaluation (ยังไม่ได้เพิ่มโค้ดใน doPost หรือยังไม่ได้ Deploy เวอร์ชันใหม่)"));
   }catch(err){
     submitting = false; btn.disabled = false; btn.textContent = "💌 ส่งแบบประเมิน";
     $("err").textContent = "ส่งไม่สำเร็จ: " + ((err && err.message === "Failed to fetch") ? "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ (ตรวจ GAS_WEBAPP_URL และการตั้งค่า Deploy)" : (err.message || err)) + " — กรุณาตรวจสอบอินเทอร์เน็ตแล้วกดส่งอีกครั้งค่ะ (คำตอบยังอยู่ครบ)";
