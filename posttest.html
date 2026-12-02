@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ทบทวนความรู้ Prachuap Model</title>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<style>
+:root{--pink:#F48FB1;--lav:#D1C4E9;--ink:#4B4258;--mute:#8A7FA0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:'Mali','Prompt',sans-serif;color:var(--ink);background:linear-gradient(160deg,#FFF0F5,#F3ECFF 55%,#E8F6F1);min-height:100vh}
+.wrap{max-width:520px;margin:0 auto;padding:14px 14px 40px}
+.hero{text-align:center;padding:10px 6px 2px}
+.hero h1{font-size:19px;margin:6px 0 2px;color:#D2507F}
+.hero p{margin:0;font-size:13px;color:var(--mute)}
+.card{background:#fff;border-radius:24px;padding:18px 16px;box-shadow:0 8px 24px rgba(244,143,177,.18);margin-top:12px}
+.hidden{display:none!important}
+label.f{font-size:13px;color:var(--mute);display:block;margin-bottom:4px}
+input.t{width:100%;font-family:inherit;font-size:16px;border:2px solid #F3D9E4;border-radius:14px;padding:10px 12px;color:var(--ink);background:#FFFBFD;outline:none}
+input.t:focus{border-color:var(--pink)}
+.hint{font-size:12px;color:var(--mute);margin-top:4px}
+.intro{background:#FFF5F9;border-radius:16px;padding:10px 12px;font-size:13.5px;line-height:1.6;margin-bottom:6px}
+.track{position:relative;height:12px;margin:34px 26px 4px 6px;border-radius:99px;background:repeating-linear-gradient(90deg,#FBE9F1 0 16px,#F6E0EA 16px 32px)}
+.track .fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;background:linear-gradient(90deg,#FFB3CB,#D1C4E9,#A8DCF5);transition:width .6s}
+.baby{position:absolute;bottom:2px;left:0;width:64px;transform:translateX(-50%);transition:left .6s}
+.baby svg{display:block;animation:bob .5s ease-in-out infinite alternate}
+.baby .arm1,.baby .leg2{transform-origin:top center;animation:sw .5s ease-in-out infinite alternate}
+.baby .arm2,.baby .leg1{transform-origin:top center;animation:sw .5s ease-in-out infinite alternate-reverse}
+.flagend{position:absolute;right:-22px;top:-26px;font-size:22px}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+@keyframes sw{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
+.pl{font-size:12px;color:var(--mute);text-align:right;margin-bottom:6px}
+.cheer{background:linear-gradient(90deg,#FFE0EC,#EBE0FF);border-radius:14px;padding:8px 12px;font-size:13.5px;font-weight:600;color:#C2185B;margin-bottom:10px;text-align:center}
+.qno{font-size:13px;color:var(--mute)}
+.qtx{font-size:16.5px;line-height:1.65;font-weight:600;margin:4px 0 14px}
+.opt{width:100%;display:flex;align-items:center;gap:12px;font-family:inherit;font-size:17px;font-weight:600;color:var(--ink);background:#FFF8FB;border:2px solid #F6DCE7;border-radius:16px;padding:12px 14px;margin-bottom:9px;cursor:pointer;min-height:56px;transition:transform .12s}
+.opt:active{transform:scale(.97)}
+.opt .e{font-size:26px;width:34px;text-align:center}
+.opt.sel{background:linear-gradient(90deg,#FFE0EC,#EBE0FF);border-color:var(--pink);box-shadow:0 4px 12px rgba(244,143,177,.3)}
+.nav{display:flex;gap:10px;margin-top:8px}
+.btn{flex:1;font-family:inherit;font-size:16px;font-weight:700;border:0;border-radius:99px;padding:13px;cursor:pointer}
+.btn.pri{background:linear-gradient(90deg,#F48FB1,#B39DDB);color:#fff;box-shadow:0 6px 16px rgba(180,140,220,.35)}
+.btn.sec{background:#F3ECFF;color:#7E57C2}
+.btn:disabled{opacity:.5}
+.err{color:#D32F2F;font-size:13.5px;margin:8px 0 0;min-height:18px}
+.spin{text-align:center;padding:30px;color:var(--mute)}
+.res{text-align:center;padding:22px 12px}
+.ring{position:relative;width:150px;height:150px;margin:6px auto}
+.ring svg{transform:rotate(-90deg)}
+.ring .sc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .sc b{font-size:40px;color:#D2507F;line-height:1}
+.res h2{color:#D2507F;margin:10px 0 4px}
+.topics{text-align:left;background:#F7F3FF;border-radius:16px;padding:10px 14px;margin-top:12px;font-size:14px;line-height:1.7}
+.topics li{margin-left:-6px}
+.small{font-size:12.5px;color:var(--mute);margin-top:10px}
+.conf{position:fixed;top:-20px;font-size:20px;animation:fall 3s linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(300deg);opacity:.8}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div style="font-size:40px">🌷🍼🌷</div>
+    <h1>ทบทวนความรู้ร่วมกับพยาบาล</h1>
+    <p>BF Prachuap Model · 20 ข้อสั้นๆ ประมาณ 5 นาที</p>
+  </div>
+  <div id="loading" class="card spin">⏳ กำลังเตรียมข้อคำถาม...</div>
+
+  <div id="app" class="hidden">
+    <div class="card" id="idCard">
+      <div class="intro">💗 ข้อนี้ไม่ใช่การตัดสินว่าคุณแม่ผิดหรือถูกนะคะ เป็นการทบทวนว่ามีเรื่องไหนที่พยาบาลจะช่วยอธิบายเพิ่มให้ <b>ตอบตามความเข้าใจของคุณแม่ได้เลย</b> ถ้าไม่แน่ใจ เลือก "ไม่ทราบ" ได้ค่ะ</div>
+      <label class="f" for="bf">รหัสประจำตัว (BF Code)</label>
+      <input class="t" id="bf" type="text" placeholder="เช่น BF-011" autocomplete="off" autocapitalize="characters">
+      <div class="hint" id="bfHint"></div>
+    </div>
+    <div class="card" id="qcard"></div>
+  </div>
+
+  <div id="done" class="card res hidden"></div>
+</div>
+
+<script>
+// ===== ตั้งค่า (แก้ 2 บรรทัดนี้) =====
+const LIFF_ID = "ใส่_LIFF_ID_ของหน้า_posttest";
+const GAS_WEBAPP_URL = "ใส่_URL_Web_App_ของ_Google_Apps_Script";
+// ====================================
+// หมายเหตุ: เฉลยไม่ได้อยู่ในไฟล์นี้ — ตรวจคะแนนที่ฝั่ง Google Apps Script เท่านั้น
+const PASS = 16;
+const QS = [
+ {
+  "t": "น้ำนมแม่คือ \"ยา\" สำหรับลูกที่ป่วยใน NICU เนื่องจากในน้ำนมแม่มีสารภูมิคุ้มกันพิเศษช่วยลดการติดเชื้อในกระแสเลือดและลำไส้เน่า",
+  "topic": "นมแม่คือ \"ยา\" ของลูกที่ป่วย"
+ },
+ {
+  "t": "หากคุณแม่ต้องการให้ร่างกายเริ่มต้นการสร้างน้ำนม คุณแม่ควรเริ่มบีบน้ำนมครั้งแรกภายใน 2-6 ชั่วโมงแรกหลังคลอด แม้จะยังไม่เห็นน้ำนมไหลออกมาก็ตาม",
+  "topic": "เริ่มบีบนมภายใน 2-6 ชั่วโมงแรก"
+ },
+ {
+  "t": "เพื่อให้ร่างกาย \"ผลิตน้ำนมได้ต่อเนื่อง\" และมีปริมาณเพียงพอสำหรับลูกที่ป่วย คุณแม่ควรบีบน้ำนมทุก 2-3 ชั่วโมง (8-12 ครั้งต่อวัน) ทั้งกลางวันและกลางคืน",
+  "topic": "บีบน้ำนมทุก 2-3 ชั่วโมง รวมถึงกลางคืน"
+ },
+ {
+  "t": "\"การป้ายปากด้วยหัวน้ำนม\" ช่วยให้ลูกจำกลิ่นนมแม่ได้และไม่ร้องกวน แม้ทารกงดน้ำงดอาหาร",
+  "topic": "วัตถุประสงค์ของการป้ายปากด้วยน้ำนม"
+ },
+ {
+  "t": "การป้ายปากลูกด้วยน้ำนมแม่ เป็นการส่งต่อภูมิคุ้มกันให้ทารกผ่านทางเยื่อบุปากโดยตรง แม้ลูกยังกินไม่ได้",
+  "topic": "ภูมิคุ้มกันจากการป้ายปาก"
+ },
+ {
+  "t": "การทำ \"เนื้อแนบเนื้อ (Skin-to-Skin)\" กับลูกที่ยังใส่เครื่องช่วยหายใจ ห้ามทำเด็ดขาดจนกว่าลูกจะถอดสายออกทั้งหมด เพราะสายอาจหลุดได้",
+  "topic": "เนื้อแนบเนื้อกับลูกที่ใส่อุปกรณ์การแพทย์"
+ },
+ {
+  "t": "\"การดูดเต้าเปล่า\" ในช่วงที่ลูกยังรับนมทางสายยาง ช่วยให้ลูกเรียนรู้ความรู้สึกอิ่มไปพร้อมกับการดูดนม",
+  "topic": "การฝึกดูดเต้าเปล่า"
+ },
+ {
+  "t": "ก่อนที่จะให้ลูก \"ฝึกดูดเต้าเปล่า\" คุณแม่ต้องบีบระบายน้ำนมออกให้เหลือน้อยที่สุดก่อน เพื่อไม่ให้น้ำนมพุ่งออกมาขณะลูกดูด ทำให้ลูกสำลักเพราะยังกลืนไม่เก่ง",
+  "topic": "เตรียมเต้าก่อนฝึกดูดเต้าเปล่า"
+ },
+ {
+  "t": "ถ้าลูกงับหัวนมได้ถูกต้อง ลูกดูดเป็นจังหวะสั้นๆ ถี่ๆ และมีเสียงดัง \"จ๊วบ\" เป็นระยะ",
+  "topic": "สังเกตการเข้าเต้าที่ถูกต้อง"
+ },
+ {
+  "t": "\"กฎเหล็ก\" ในการชั่งน้ำหนักลูกก่อนและหลังดูดนม (Test Weight) เพื่อให้รู้ปริมาณนมที่ลูกกินจริงคือ ห้ามเปลี่ยนผ้าอ้อมหรือเปลี่ยนเสื้อผ้าลูกระหว่างการชั่งทั้งสองครั้ง",
+  "topic": "วิธีชั่งน้ำหนักก่อน-หลังดูดนม (Test Weight)"
+ },
+ {
+  "t": "หากผลการชั่งน้ำหนัก (Test Weight) พบว่าลูกดูดนมได้น้อยกว่าปริมาณที่คุณหมอสั่ง คุณแม่ไม่ต้องทำอะไรเพิ่ม เพราะลูกได้รับนมจากเต้าไปบ้างแล้วถือว่าเพียงพอ",
+  "topic": "การแปลผล Test Weight และการเสริมนม"
+ },
+ {
+  "t": "การขนส่งน้ำนมแม่จากบ้านมาโรงพยาบาล คุณแม่ควรใส่ในกระติกน้ำแข็งหรือกระเป๋าเก็บความเย็นที่มีน้ำแข็งตลอดเวลา เพื่อรักษา \"คุณภาพยา\" ในน้ำนมของลูก",
+  "topic": "การขนส่งน้ำนมให้เย็นตลอดทาง"
+ },
+ {
+  "t": "คุณแม่ต้องเขียน \"เวลาที่บีบ\" ที่ข้างถุงน้ำนม เพื่อให้ลูกได้รับนมที่สดใหม่ที่สุดก่อนนมเก่า และป้องกันการสลับถุงนม",
+  "topic": "การเขียนเวลาที่บีบบนถุงน้ำนม"
+ },
+ {
+  "t": "หากคุณแม่รู้สึกว่า \"น้ำนมเริ่มลดลง\" คุณแม่ควรหยุดบีบนมสัก 1 วันเพื่อให้เต้านมได้พักสะสมน้ำนม",
+  "topic": "เมื่อน้ำนมลดลง ให้เพิ่มรอบการบีบ ไม่ใช่หยุดพัก"
+ },
+ {
+  "t": "ทารกควรถ่ายอย่างน้อยวันละ 1 ครั้ง และปัสสาวะอย่างน้อย 2 ครั้งต่อวันจึงจะถือว่าลูกได้รับนมเพียงพอ",
+  "topic": "เกณฑ์การขับถ่ายที่บอกว่าลูกได้นมเพียงพอ"
+ },
+ {
+  "t": "\"การเลี้ยงลูกด้วยนมแม่อย่างเดียว 6 เดือน\" สำหรับลูกที่ป่วย คือ แม่ให้ลูกกินนมแม่เพียงอย่างเดียว และไม่ให้น้ำหรืออาหารอื่น ยกเว้นยาตามหมอสั่ง",
+  "topic": "ความหมายของนมแม่อย่างเดียว 6 เดือน"
+ },
+ {
+  "t": "ลูกนอนหลับยาวเกิน 4 ชั่วโมงโดยไม่ตื่น แปลว่าลูกได้รับนมแม่เพียงพอแล้ว",
+  "topic": "การปลุกลูกกินนมทุก 3 ชั่วโมง"
+ },
+ {
+  "t": "ก่อนกลับบ้าน หากลูกยังต้องกินนมผ่านสายยาง แม่ต้องสาธิตวิธีการตรวจสอบตำแหน่งสายยางและการประเมินอาการสำลักได้",
+  "topic": "การให้นมทางสายยางที่บ้านอย่างปลอดภัย"
+ },
+ {
+  "t": "ประโยชน์สูงสุดของการปรึกษาพยาบาลผ่าน LINE OA เมื่อกลับบ้านไปแล้ว คือเพื่อให้คุณแม่แจ้งยอดน้ำนมที่แม่สามารถผลิตได้ในแต่ละวัน",
+  "topic": "LINE OA คือช่องทางขอความช่วยเหลือ"
+ },
+ {
+  "t": "เป้าหมายสูงสุดของการที่คุณแม่มุ่งมั่นให้นมแม่แก่ลูกที่ป่วยคือ ลูกได้รับสารอาหารและภูมิคุ้มกันที่ดีที่สุดเพื่อสุขภาพที่ยั่งยืน",
+  "topic": "เป้าหมายของการให้นมแม่"
+ }
+];
+const OPTS = [{v:"ใช่", e:"✅"}, {v:"ไม่ใช่", e:"❌"}, {v:"ไม่ทราบ", e:"🤔"}];
+const CHEER = {4:"เริ่มต้นได้ดีมากเลยค่ะ 🌸", 9:"เกือบครึ่งทางแล้ว คุณแม่เก่งมาก 💗", 14:"เหลืออีกนิดเดียว สู้ๆ นะคะ ✨", 18:"ข้อสุดท้ายแล้วค่ะ ใกล้เส้นชัยแล้ว 🎉"};
+const BABY = `<svg viewBox="0 0 92 68" width="64" height="48" xmlns="http://www.w3.org/2000/svg">
+<g class="leg1"><rect x="13" y="42" width="9" height="16" rx="4.5" fill="#FFD9C4"/><ellipse cx="17.5" cy="59" rx="6" ry="3.4" fill="#FFC4AA"/></g>
+<g class="arm1"><rect x="52" y="42" width="8" height="15" rx="4" fill="#FFD9C4"/><circle cx="56" cy="58" r="4.8" fill="#FFE8DA"/></g>
+<ellipse cx="33" cy="40" rx="25" ry="14.5" fill="#FFC9DC"/>
+<circle cx="11" cy="38" r="9.5" fill="#FFFFFF"/><circle cx="11" cy="38" r="9.5" fill="none" stroke="#FFE0EC" stroke-width="1.5"/>
+<path d="M33 45 c-6 -4 -8 -9 -4 -11 c2 -1 4 1 4 3 c0 -2 2 -4 4 -3 c4 2 2 7 -4 11z" fill="#FF8FB1"/>
+<g class="leg2"><rect x="24" y="43" width="9" height="16" rx="4.5" fill="#FFE8DA"/><ellipse cx="28.5" cy="60" rx="6" ry="3.4" fill="#FFD3BD"/></g>
+<g class="arm2"><rect x="60" y="42" width="8" height="15" rx="4" fill="#FFE8DA"/><circle cx="64" cy="58" r="4.8" fill="#FFF0E6"/></g>
+<circle cx="65" cy="27" r="20" fill="#FFEBDD"/>
+<circle cx="46" cy="30" r="4.2" fill="#FFE0CD"/><circle cx="46" cy="30" r="2" fill="#FFCDB4"/>
+<path d="M60 8 q-4 -9 5 -7 q-2 3 1 5 q4 -4 8 0" stroke="#B8845A" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(77 12) rotate(18)"><path d="M0 0 l-8 -5 v10z M0 0 l8 -5 v10z" fill="#FF8FB1"/><circle r="2.4" fill="#FF6F9B"/></g>
+<ellipse cx="58" cy="27" rx="3.6" ry="4.4" fill="#4B4258"/><ellipse cx="73" cy="27" rx="3.6" ry="4.4" fill="#4B4258"/>
+<circle cx="59.2" cy="25.4" r="1.5" fill="#fff"/><circle cx="74.2" cy="25.4" r="1.5" fill="#fff"/>
+<circle cx="57.3" cy="28.8" r=".7" fill="#fff"/><circle cx="72.3" cy="28.8" r=".7" fill="#fff"/>
+<ellipse cx="52" cy="35" rx="4.2" ry="2.6" fill="#FFADC4" opacity=".8"/><ellipse cx="79" cy="35" rx="4.2" ry="2.6" fill="#FFADC4" opacity=".8"/>
+<path d="M62 36 q3.6 4.2 7.2 0" stroke="#F0608F" stroke-width="1.8" fill="#FF8FA8" stroke-linecap="round"/>
+</svg>`;
+const NQ = QS.length;
+const ans = new Array(NQ).fill(null);
+let step = 0, userId = "", submitting = false;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function gasPost(payload){
+  return fetch(GAS_WEBAPP_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(payload)})
+    .then(async r => {
+      const txt = await r.text();
+      try { return JSON.parse(txt); }
+      catch (e) { throw new Error(/<html|<!doctype/i.test(txt) ? "เซิร์ฟเวอร์ตอบเป็นหน้าเว็บแทน JSON (ตรวจการ Deploy เวอร์ชันใหม่/สิทธิ์ Anyone)" : "ตอบกลับไม่ใช่ JSON: " + txt.slice(0, 120)); }
+    });
+}
+
+function render(){
+  const pct = Math.round(step / NQ * 100);
+  let h = `<div class="track"><div class="fill" style="width:${pct}%"></div><div class="baby" style="left:${pct}%">${BABY}</div><div class="flagend">🏁</div></div>
+           <div class="pl">ข้อ ${step + 1} / ${NQ}</div>`;
+  if (CHEER[step]) h += `<div class="cheer">${CHEER[step]}</div>`;
+  h += `<div class="qno">ข้อ ${step + 1}</div><div class="qtx">${esc(QS[step].t)}</div>`;
+  OPTS.forEach(o => { h += `<button type="button" class="opt ${ans[step] === o.v ? 'sel' : ''}" data-v="${o.v}"><span class="e">${o.e}</span><span>${o.v}</span></button>`; });
+  h += `<div class="err" id="err"></div><div class="nav">`;
+  if (step > 0) h += `<button type="button" class="btn sec" id="back">← ย้อนกลับ</button>`;
+  h += step < NQ - 1 ? `<button type="button" class="btn pri" id="next" ${ans[step] ? '' : 'disabled'}>ถัดไป →</button>`
+                     : `<button type="button" class="btn pri" id="send" ${ans[step] ? '' : 'disabled'}>💌 ส่งคำตอบ</button>`;
+  h += `</div>`;
+  $("qcard").innerHTML = h;
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+$("qcard").addEventListener("click", e => {
+  const opt = e.target.closest(".opt");
+  if (opt){
+    ans[step] = opt.dataset.v;
+    document.querySelectorAll(".opt").forEach(b => b.classList.toggle("sel", b === opt));
+    const nb = $("next") || $("send"); if (nb) nb.disabled = false;
+    $("err").textContent = "";
+    const at = step;
+    if (step < NQ - 1) setTimeout(() => { if (step === at) { step++; render(); } }, 300);
+    return;
+  }
+  if (e.target.id === "back"){ step--; render(); }
+  else if (e.target.id === "next"){ if (!ans[step]) { $("err").textContent = "เลือกคำตอบก่อนนะคะ 🌷"; return; } step++; render(); }
+  else if (e.target.id === "send") submit();
+});
+
+const normBf = v => String(v || "").trim().toUpperCase().replace(/\s+/g, "");
+
+async function submit(){
+  if (submitting) return;
+  const bf = normBf($("bf").value);
+  const miss = ans.findIndex(a => !a);
+  if (miss >= 0){ step = miss; render(); $("err").textContent = "ข้อนี้ยังไม่ได้ตอบค่ะ 🌷"; return; }
+  if (!bf){ $("bfHint").style.color = "#D32F2F"; $("bfHint").textContent = "กรุณากรอกรหัส BF Code ด้านบนก่อนส่งนะคะ"; $("bf").focus(); window.scrollTo({top:0,behavior:"smooth"}); return; }
+  if (!userId){ $("err").textContent = "ยังไม่ได้เชื่อมต่อ LINE กรุณาปิดแล้วเปิดจากเมนูใน LINE อีกครั้งค่ะ"; return; }
+  submitting = true;
+  const btn = $("send"); btn.disabled = true; btn.textContent = "⏳ กำลังส่ง...";
+  try{
+    const res = await gasPost({action:"savePosttest", line_user_id:userId, bf_code:bf, answers:ans.slice()});
+    if (res && res.ok) showResult(res);
+    else throw new Error((res && res.message) || ("เซิร์ฟเวอร์ตอบกลับว่า " + JSON.stringify(res).slice(0, 150)));
+  }catch(err){
+    submitting = false; btn.disabled = false; btn.textContent = "💌 ส่งคำตอบ";
+    $("err").textContent = "ส่งไม่สำเร็จ: " + ((err && err.message === "Failed to fetch") ? "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้" : (err.message || err)) + " — กดส่งอีกครั้งได้เลยค่ะ (คำตอบยังอยู่ครบ)";
+  }
+}
+
+function confetti(){
+  for (let i = 0; i < 26; i++){
+    const s = document.createElement("span"); s.className = "conf";
+    s.textContent = ["💗","🌸","✨","⭐","🍼","🎉"][i % 6];
+    s.style.left = Math.random() * 95 + "vw"; s.style.animationDelay = Math.random() * 1.2 + "s";
+    document.body.appendChild(s); setTimeout(() => s.remove(), 5000);
+  }
+}
+
+function showResult(res){
+  const score = Number(res.score) || 0, total = Number(res.total) || NQ;
+  const pass = score >= PASS;
+  const tier = score >= 18 ? ["🌟 คุณแม่เก่งมากเลยค่ะ!", "คุณแม่เข้าใจการดูแลลูกด้วยนมแม่ได้ดีมาก ลูกน้อยโชคดีที่มีคุณแม่คนนี้ 💗"]
+    : pass ? ["🎉 ผ่านเกณฑ์แล้วค่ะ ยินดีด้วยนะคะ", "คุณแม่ทำได้ดีมาก มีอีกไม่กี่เรื่องที่พยาบาลจะช่วยทบทวนเพิ่มให้ค่ะ 🌸"]
+    : score >= 12 ? ["💪 ใกล้ถึงแล้วค่ะ", "คุณแม่ทำได้ดีแล้ว พยาบาลจะนั่งทบทวนในส่วนที่เหลือไปด้วยกันนะคะ ไม่ต้องกังวลเลย 🌷"]
+    : ["🤱 ขอบคุณที่ตั้งใจทำนะคะ", "ไม่เป็นไรเลยค่ะ ข้อมูลเหล่านี้ใหม่สำหรับหลายคน พยาบาลจะอยู่ข้างๆ และช่วยคุณแม่ทบทวนทีละเรื่อง คุณแม่ไม่ได้อยู่คนเดียวค่ะ 💗"];
+  const circ = 2 * Math.PI * 62, dash = circ * score / total;
+  const wrong = (res.wrong || []).map(n => QS[n - 1] && QS[n - 1].topic).filter(Boolean);
+  const topics = wrong.length ? `<div class="topics"><b>📝 เรื่องที่พยาบาลจะช่วยทบทวนกับคุณแม่</b><ul>${wrong.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>`
+                              : `<div class="topics">✨ คุณแม่ตอบถูกทุกข้อเลยค่ะ!</div>`;
+  $("app").classList.add("hidden");
+  const d = $("done"); d.classList.remove("hidden");
+  d.innerHTML = `<div class="ring"><svg width="150" height="150" viewBox="0 0 150 150"><circle cx="75" cy="75" r="62" fill="none" stroke="#F6E0EA" stroke-width="14"/>
+      <circle id="arc" cx="75" cy="75" r="62" fill="none" stroke="${pass ? '#4CAF8F' : '#F48FB1'}" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 ${circ}" style="transition:stroke-dasharray 1.6s ease"/></svg>
+      <div class="sc"><b>${score}</b><span style="font-size:13px;color:#8A7FA0">เต็ม ${total}</span></div></div>
+      <h2>${tier[0]}</h2><p style="margin:0;line-height:1.7">${tier[1]}</p>${topics}
+      ${res.duplicate ? '<div class="small">คุณแม่เคยทำแบบทบทวนนี้แล้ว นี่คือผลที่บันทึกไว้ค่ะ</div>' : ''}
+      <button class="btn pri" id="closeBtn" style="width:100%;margin-top:16px">ปิดหน้านี้ 🌸</button>
+      <div class="small">หรือกดปุ่ม X มุมขวาบนเพื่อกลับเข้าแชท</div>`;
+  setTimeout(() => $("arc").setAttribute("stroke-dasharray", dash + " " + circ), 200);
+  if (pass) confetti();
+  window.scrollTo({top:0});
+  $("closeBtn").addEventListener("click", () => { try{ if (liff.isInClient()) { liff.closeWindow(); return; } }catch(e){} window.close(); });
+}
+
+async function init(){
+  try{
+    await liff.init({liffId: LIFF_ID});
+    if (!liff.isLoggedIn()){ liff.login({redirectUri: location.href}); return; }
+    userId = (await liff.getProfile()).userId;
+  }catch(err){
+    $("loading").innerHTML = "⚠️ เชื่อมต่อ LINE ไม่สำเร็จ กรุณาเปิดจากเมนูใน LINE OA อีกครั้งค่ะ<br><small>" + esc(err.message || err) + "</small>";
+    return;
+  }
+  $("loading").classList.add("hidden"); $("app").classList.remove("hidden");
+  render();
+  $("bfHint").textContent = "⏳ กำลังค้นหารหัสของคุณแม่...";
+  try{
+    const r = await gasPost({action:"lookupBfCode", line_user_id:userId});
+    if (r && r.ok && r.bf_code && !$("bf").value){ $("bf").value = r.bf_code; $("bfHint").style.color = "#4CAF8F"; $("bfHint").textContent = "✅ พบรหัสของคุณแม่แล้ว (แก้ไขได้ถ้าไม่ถูกต้อง)"; }
+    else { $("bfHint").style.color = ""; $("bfHint").textContent = "ไม่พบรหัสอัตโนมัติ กรุณาพิมพ์รหัส BF ของคุณแม่เอง (ดูจากข้อความที่ได้รับใน LINE)"; }
+  }catch(e){ $("bfHint").style.color = ""; $("bfHint").textContent = "ค้นหารหัสอัตโนมัติไม่ได้ กรุณาพิมพ์รหัส BF ของคุณแม่เองค่ะ"; }
+}
+init();
+</script>
+</body>
+</html>
