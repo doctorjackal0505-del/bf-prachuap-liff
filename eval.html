@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>แบบประเมิน Prachuap Model</title>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<style>
+:root{--pink:#F48FB1;--pink2:#FCE4EC;--lav:#D1C4E9;--mint:#C8E6D9;--peach:#FFE0CC;--ink:#4B4258;--mute:#8A7FA0;--ok:#4CAF8F}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:'Mali','Prompt',sans-serif;color:var(--ink);background:linear-gradient(160deg,#FFF0F5,#F3ECFF 55%,#E8F6F1);min-height:100vh}
+.wrap{max-width:520px;margin:0 auto;padding:14px 14px 40px}
+.hero{text-align:center;padding:10px 6px 4px}
+.hero h1{font-size:19px;margin:6px 0 2px;color:#D2507F}
+.hero p{margin:0;font-size:13px;color:var(--mute)}
+.card{background:#fff;border-radius:24px;padding:18px 16px;box-shadow:0 8px 24px rgba(244,143,177,.18);margin-top:12px}
+.hidden{display:none!important}
+label.f{font-size:13px;color:var(--mute);display:block;margin-bottom:4px}
+input.t,textarea{width:100%;font-family:inherit;font-size:16px;border:2px solid #F3D9E4;border-radius:14px;padding:10px 12px;color:var(--ink);background:#FFFBFD;outline:none}
+input.t:focus,textarea:focus{border-color:var(--pink)}
+.hint{font-size:12px;color:var(--mute);margin-top:4px}
+.prog{height:10px;border-radius:99px;background:#F6E3EC;overflow:hidden;margin:6px 0 2px}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#FFB3CB,#D1C4E9,#A8DCF5);border-radius:99px;transition:width .4s}
+.pl{font-size:12px;color:var(--mute);text-align:right}
+.dom{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:3px 12px;margin-bottom:8px}
+.d1{background:#FCE4EC;color:#C2185B}.d2{background:#E3F2FD;color:#1976D2}.d3{background:#E8F5E9;color:#2E7D32}.d4{background:#FFF3E0;color:#E65100}
+.qno{font-size:13px;color:var(--mute)}
+.qtx{font-size:16.5px;line-height:1.6;font-weight:600;margin:4px 0 14px}
+.opt{width:100%;display:flex;align-items:center;gap:12px;text-align:left;font-family:inherit;font-size:16px;color:var(--ink);background:#FFF8FB;border:2px solid #F6DCE7;border-radius:16px;padding:12px 14px;margin-bottom:9px;cursor:pointer;min-height:54px;transition:transform .12s,background .12s}
+.opt:active{transform:scale(.97)}
+.opt .e{font-size:26px;width:34px;text-align:center}
+.opt .n{font-weight:700;color:#D2507F;min-width:16px}
+.opt.sel{background:linear-gradient(90deg,#FFE0EC,#EBE0FF);border-color:var(--pink);box-shadow:0 4px 12px rgba(244,143,177,.3)}
+.nav{display:flex;gap:10px;margin-top:8px}
+.btn{flex:1;font-family:inherit;font-size:16px;font-weight:700;border:0;border-radius:99px;padding:13px;cursor:pointer}
+.btn.pri{background:linear-gradient(90deg,#F48FB1,#B39DDB);color:#fff;box-shadow:0 6px 16px rgba(180,140,220,.35)}
+.btn.sec{background:#F3ECFF;color:#7E57C2}
+.btn:disabled{opacity:.5}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{font-family:inherit;font-size:14px;line-height:1.4;text-align:left;color:var(--ink);background:#F7F3FF;border:2px solid #E3D9F7;border-radius:16px;padding:8px 12px;cursor:pointer}
+.chip.sel{background:#FFE0EC;border-color:var(--pink);font-weight:600}
+.chip.sel::before{content:"✓ "}
+.err{color:#D32F2F;font-size:13.5px;margin:8px 0 0;min-height:18px}
+.thanks{text-align:center;padding:24px 10px}
+.thanks .big{font-size:60px}
+.thanks h2{color:#D2507F;margin:8px 0}
+.small{font-size:12.5px;color:var(--mute);margin-top:10px}
+.spin{text-align:center;padding:30px;color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div style="font-size:40px">🌸🤱🌸</div>
+    <h1>แบบประเมินการยอมรับนวัตกรรม<br>และผลลัพธ์การเรียนรู้ของมารดา</h1>
+    <p>BF Prachuap Model · ใช้เวลาประมาณ 3–5 นาที</p>
+  </div>
+
+  <div id="loading" class="card spin">⏳ กำลังเตรียมแบบประเมิน...</div>
+
+  <div id="app" class="hidden">
+    <div class="card" id="idCard">
+      <label class="f" for="bf">รหัสประจำตัว (BF Code)</label>
+      <input class="t" id="bf" type="text" placeholder="เช่น BF-011" autocomplete="off" autocapitalize="characters">
+      <div class="hint" id="bfHint"></div>
+    </div>
+    <div class="card" id="qcard"></div>
+  </div>
+
+  <div id="done" class="card thanks hidden">
+    <div class="big">💖</div>
+    <h2>ขอบคุณคุณแม่มากนะคะ</h2>
+    <p>ทุกความคิดเห็นของคุณแม่ช่วยให้ทีมพยาบาลพัฒนาการดูแลลูกน้อยและคุณแม่ท่านอื่นๆ ได้ดียิ่งขึ้นค่ะ 🌷<br>ขอให้น้องแข็งแรง และคุณแม่มีกำลังใจดีๆ ตลอดไปนะคะ</p>
+    <button class="btn pri" id="closeBtn" style="width:100%;margin-top:14px">ปิดหน้านี้ 🌸</button>
+    <div class="small">หรือกดปุ่ม X มุมขวาบนเพื่อกลับเข้าแชท</div>
+  </div>
+</div>
+
+<script>
+// ===== ตั้งค่า (แก้ 2 บรรทัดนี้) =====
+const LIFF_ID = "ใส่_LIFF_ID_ของหน้า_eval";
+const GAS_WEBAPP_URL = "ใส่_URL_Web_App_ของ_Google_Apps_Script";
+// ====================================
+
+const SCALE = [
+  {v:5, e:"🥰", t:"มากที่สุด"}, {v:4, e:"😊", t:"มาก"}, {v:3, e:"🙂", t:"ปานกลาง"},
+  {v:2, e:"😕", t:"น้อย"}, {v:1, e:"😣", t:"น้อยที่สุด"}
+];
+const DOMAINS = [
+  {name:"ด้านที่ 1: การรับรู้ประโยชน์", cls:"d1", qs:[
+    "ข้อมูลจาก EP 1 มหัศจรรย์นมแม่ ยา ที่แม่ผลิตเพื่อลูกคนเดียว ช่วยให้ท่านเข้าใจและภูมิใจว่านมแม่คือ \"ยา\" ที่มีเพียงแม่เท่านั้นที่ผลิตเพื่อรักษาลูกได้",
+    "การฝึกทักษะร่วมกับการดูวิดีโอ EP 2 เปิดโรงงานผลิตน้ำนมในเวลาทอง และ EP 7 การเปลี่ยนผ่านสู่เต้าแม่ (Transition to Breast) ช่วยให้ท่านบีบเก็บน้ำนมและนำลูกเข้าเต้าได้อย่างถูกวิธี",
+    "ระบบติดตามผลอัตโนมัติ ช่วยให้ท่านคลายความกังวลใจเมื่อต้องกลับไปดูแลลูกต่อที่บ้าน",
+    "รูปแบบการดูแลผ่านวิดีโอ 9 ตอนนี้ช่วยเพิ่มโอกาสให้ลูกของท่านได้รับนมแม่อย่างเดียวได้สำเร็จ",
+    "ชุดวิดีโอ 9 ตอน ช่วยให้ท่านรับทราบขั้นตอนการดูแลลูก (Spatz 10 Steps) ตั้งแต่เริ่มบีบนมจนถึงกลับบ้านได้อย่างต่อเนื่อง"]},
+  {name:"ด้านที่ 2: การรับรู้ความง่ายในการใช้งาน", cls:"d2", qs:[
+    "การเข้าถึง ชุดวิดีโอ 9 ตอน เรื่องมหัศจรรย์นมแม่ ผ่าน Line OA มีขั้นตอนที่สะดวกและไม่ซับซ้อน",
+    "สื่อมัลติมีเดียในวิดีโอทั้ง 9 ตอนมีความชัดเจน เข้าใจง่าย และสามารถดูทบทวนได้ด้วยตนเอง",
+    "การดูวิดีโอสาธิตทักษะ (เช่น OIT, KMC, NNS, Test Weight) ก่อนฝึกจริง ทำให้ท่านเกิดความชำนาญมากขึ้น",
+    "ระบบการแจ้งปัญหาผ่าน Line OA ช่วยให้ท่านได้รับคำปรึกษาจากพยาบาลได้อย่างรวดเร็วตลอด 24 ชั่วโมง"]},
+  {name:"ด้านที่ 3: การรับรู้ถึงการพัฒนาการพยาบาล", cls:"d3", qs:[
+    "ท่านมีความมั่นใจในบทบาทพยาบาลคนแรกของลูกเพิ่มขึ้นจากการสนับสนุนของทีมพยาบาล",
+    "การมีชุดวิดีโอช่วยสอนทำให้ท่านและครอบครัวมีส่วนร่วมในการวางแผนการให้นมลูกได้ดียิ่งขึ้น",
+    "ท่านได้รับข้อมูลที่เชื่อมโยงกันอย่างเป็นระบบผ่าน Line OA ตั้งแต่ระยะแรกรับจนถึงหลังจำหน่าย"]}
+];
+const SUGGEST = [
+  {title:"วิดีโอตอนใดหรือฟีเจอร์ใดใน LINE OA ที่ช่วยให้คุณแม่ผ่านช่วงวิกฤตที่ลูกป่วยมาได้?", opts:[
+    "EP 1 มหัศจรรย์นมแม่ (ทำให้ภูมิใจและมีกำลังใจ)","EP 2 เปิดโรงงานผลิตน้ำนมในเวลาทอง","EP 7 การเปลี่ยนผ่านสู่เต้าแม่",
+    "วิดีโอสาธิตทักษะดูแลทารกป่วย (OIT/KMC/NNS/Test Weight)","เมนูและแชทบอทใน LINE OA ดูย้อนหลังได้ 24 ชม.",
+    "ระบบบันทึกการเติบโตทารกและติดตามผลอัตโนมัติ","กำลังใจและคำปรึกษาจากทีมพยาบาลคลินิกนมแม่"]},
+  {title:"คุณแม่เคยติดปัญหาในการเข้าถึงวิดีโอ หรือไม่เข้าใจขั้นตอนในวิดีโอตอนใดบ้างหรือไม่?", opts:[
+    "ไม่พบปัญหาใดๆ ใช้งานง่ายและเข้าใจชัดเจน","วิดีโอโหลดช้า/อินเทอร์เน็ตไม่เสถียร","หาเมนูหรือปุ่มกดเข้าดูวิดีโอบางตอนไม่เจอ",
+    "เนื้อหาบางช่วงเร็วเกินไป อยากให้มีคำอธิบายเพิ่ม","ไม่เข้าใจคำศัพท์ทางการแพทย์บางคำ (เช่น OIT, KMC, NNS)",
+    "เข้าหน้าเว็บลงทะเบียน/บันทึกข้อมูลผ่าน LINE ติดขัดบางครั้ง"]},
+  {title:"มีทักษะการดูแลลูกเรื่องใดที่คุณแม่ยากลำบาก และอยากให้มีวิดีโอสอนเพิ่มเติมใน LINE OA?", opts:[
+    "การอาบน้ำและดูแลทารกตัวเล็ก/คลอดก่อนกำหนด","การจัดการความเครียดและดูแลจิตใจคุณแม่หลังคลอด",
+    "การทำสต๊อกนมแม่และปั๊มนมเมื่อกลับไปทำงาน","การสังเกตอาการผิดปกติของทารกที่ต้องรีบมา รพ.",
+    "การรับมือเต้านมคัด ท่อน้ำนมอุดตัน หรือหัวนมแตก","การอุ้มเรอและการจัดท่านอนที่ปลอดภัยสำหรับทารก"]}
+];
+
+// ----- สถานะ -----
+const QLIST = [];
+DOMAINS.forEach(d => d.qs.forEach(q => QLIST.push({dom:d, text:q})));
+const NQ = QLIST.length;                 // 12
+const TOTAL = NQ + SUGGEST.length;       // 15 หน้า
+const ans = new Array(NQ).fill(null);
+const chosen = SUGGEST.map(() => new Set());
+const extra = SUGGEST.map(() => "");
+let step = 0, userId = "", submitting = false, inClient = false;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function gasPost(payload){
+  // ใช้ text/plain เพื่อไม่ให้เกิด CORS preflight (Apps Script ไม่รองรับ OPTIONS)
+  return fetch(GAS_WEBAPP_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(payload)})
+    .then(r => r.json());
+}
+
+function render(){
+  const pct = Math.round(step / TOTAL * 100);
+  let h = `<div class="prog"><i style="width:${pct}%"></i></div><div class="pl">${step + 1} / ${TOTAL}</div>`;
+  if (step < NQ){
+    const q = QLIST[step];
+    h += `<span class="dom ${q.dom.cls}">${esc(q.dom.name)}</span><div class="qno">ข้อ ${step + 1} จาก ${NQ}</div><div class="qtx">${esc(q.text)}</div>`;
+    SCALE.forEach(s => {
+      h += `<button type="button" class="opt ${ans[step] === s.v ? 'sel' : ''}" data-v="${s.v}"><span class="e">${s.e}</span><span class="n">${s.v}</span><span>${s.t}</span></button>`;
+    });
+  } else {
+    const i = step - NQ, sg = SUGGEST[i];
+    h += `<span class="dom d4">ข้อเสนอแนะ ${i + 1} จาก ${SUGGEST.length}</span><div class="qtx">${esc(sg.title)}</div>
+          <div class="hint" style="margin:-8px 0 8px">เลือกได้หลายข้อ (ไม่บังคับ)</div><div class="chips">`;
+    sg.opts.forEach((o, k) => { h += `<button type="button" class="chip ${chosen[i].has(o) ? 'sel' : ''}" data-k="${k}">${esc(o)}</button>`; });
+    h += `</div><label class="f" for="ex">พิมพ์เพิ่มเติมเองได้ค่ะ (ไม่บังคับ)</label><textarea id="ex" rows="3" maxlength="600" placeholder="เล่าให้พยาบาลฟังได้เลยนะคะ 💗">${esc(extra[i])}</textarea>`;
+  }
+  h += `<div class="err" id="err"></div><div class="nav">`;
+  h += step > 0 ? `<button type="button" class="btn sec" id="back">← ย้อนกลับ</button>` : "";
+  if (step < NQ) h += `<button type="button" class="btn pri" id="next" ${ans[step] ? '' : 'disabled'}>ถัดไป →</button>`;
+  else if (step < TOTAL - 1) h += `<button type="button" class="btn pri" id="next">ถัดไป →</button>`;
+  else h += `<button type="button" class="btn pri" id="send">💌 ส่งแบบประเมิน</button>`;
+  h += `</div>`;
+  $("qcard").innerHTML = h;
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+$("qcard").addEventListener("click", e => {
+  const opt = e.target.closest(".opt"), chip = e.target.closest(".chip");
+  if (opt){
+    ans[step] = Number(opt.dataset.v);
+    document.querySelectorAll(".opt").forEach(b => b.classList.toggle("sel", b === opt));
+    $("next").disabled = false; $("err").textContent = "";
+    setTimeout(() => { if (step < NQ && ans[step]) { step++; render(); } }, 280);   // กดแล้วไปข้อถัดไปอัตโนมัติ
+    return;
+  }
+  if (chip){
+    const i = step - NQ, o = SUGGEST[i].opts[Number(chip.dataset.k)];
+    if (chosen[i].has(o)) chosen[i].delete(o); else chosen[i].add(o);
+    chip.classList.toggle("sel");
+    return;
+  }
+  if (e.target.id === "back"){ saveExtra(); step--; render(); }
+  else if (e.target.id === "next"){
+    if (step < NQ && !ans[step]){ $("err").textContent = "กรุณาเลือกคำตอบก่อนนะคะ 🌷"; return; }
+    saveExtra(); step++; render();
+  }
+  else if (e.target.id === "send") submit();
+});
+$("qcard").addEventListener("input", e => { if (e.target.id === "ex") extra[step - NQ] = e.target.value; });
+function saveExtra(){ const t = $("ex"); if (t && step >= NQ) extra[step - NQ] = t.value; }
+
+function normBf(v){ return String(v || "").trim().toUpperCase().replace(/\s+/g, ""); }
+
+async function submit(){
+  if (submitting) return;
+  saveExtra();
+  const bf = normBf($("bf").value);
+  const miss = ans.findIndex(a => !a);
+  if (miss >= 0){ step = miss; render(); $("err").textContent = "ยังไม่ได้ตอบข้อนี้ค่ะ กรุณาเลือกคำตอบ 🌷"; return; }
+  if (!bf){ $("bfHint").style.color = "#D32F2F"; $("bfHint").textContent = "กรุณากรอกรหัส BF Code ของคุณแม่ด้านบนก่อนส่งนะคะ"; $("bf").focus(); window.scrollTo({top:0,behavior:"smooth"}); return; }
+  if (!userId){ $("err").textContent = "ยังไม่ได้เชื่อมต่อ LINE กรุณาปิดแล้วเปิดแบบประเมินจากเมนูใน LINE อีกครั้งค่ะ"; return; }
+  submitting = true;
+  const btn = $("send"); btn.disabled = true; btn.textContent = "⏳ กำลังส่ง...";
+  const payload = {action:"saveEvaluation", line_user_id:userId, bf_code:bf, answers:ans.slice(),
+    suggestions: SUGGEST.map((_, i) => ({chosen:Array.from(chosen[i]), text:extra[i].trim()}))};
+  try{
+    const res = await gasPost(payload);
+    if (res && res.ok){ $("app").classList.add("hidden"); $("done").classList.remove("hidden"); window.scrollTo({top:0}); }
+    else throw new Error((res && res.message) || "ส่งไม่สำเร็จ");
+  }catch(err){
+    submitting = false; btn.disabled = false; btn.textContent = "💌 ส่งแบบประเมิน";
+    $("err").textContent = "ส่งไม่สำเร็จ: " + (err.message || err) + " — กรุณาตรวจสอบอินเทอร์เน็ตแล้วกดส่งอีกครั้งค่ะ (คำตอบยังอยู่ครบ)";
+  }
+}
+
+$("closeBtn").addEventListener("click", () => {
+  try{ if (liff.isInClient()) { liff.closeWindow(); return; } }catch(e){}
+  window.close();
+});
+
+async function init(){
+  try{
+    await liff.init({liffId: LIFF_ID});
+    inClient = liff.isInClient();
+    if (!liff.isLoggedIn()){ liff.login({redirectUri: location.href}); return; }
+    const prof = await liff.getProfile();
+    userId = prof.userId;
+  }catch(err){
+    $("loading").innerHTML = "⚠️ เชื่อมต่อ LINE ไม่สำเร็จ กรุณาเปิดแบบประเมินจากเมนูใน LINE OA อีกครั้งค่ะ<br><small>" + esc(err.message || err) + "</small>";
+    return;
+  }
+  $("loading").classList.add("hidden"); $("app").classList.remove("hidden");
+  render();
+  // ดึง BF_Code จาก MasterData อัตโนมัติ (ไม่เจอ = ให้คุณแม่พิมพ์เอง)
+  $("bfHint").textContent = "⏳ กำลังค้นหารหัสของคุณแม่...";
+  try{
+    const r = await gasPost({action:"lookupBfCode", line_user_id:userId});
+    if (r && r.ok && r.bf_code && !$("bf").value){ $("bf").value = r.bf_code; $("bfHint").style.color = "#4CAF8F"; $("bfHint").textContent = "✅ พบรหัสของคุณแม่แล้ว (แก้ไขได้ถ้าไม่ถูกต้อง)"; }
+    else { $("bfHint").style.color = ""; $("bfHint").textContent = "ไม่พบรหัสอัตโนมัติ กรุณาพิมพ์รหัส BF ของคุณแม่เอง (ดูจากข้อความที่ได้รับใน LINE)"; }
+  }catch(e){ $("bfHint").style.color = ""; $("bfHint").textContent = "ค้นหารหัสอัตโนมัติไม่ได้ กรุณาพิมพ์รหัส BF ของคุณแม่เองค่ะ"; }
+}
+init();
+</script>
+</body>
+</html>
