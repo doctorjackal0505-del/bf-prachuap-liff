@@ -30,6 +30,7 @@
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&family=Prompt:wght@500;600;700&display=swap">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
@@ -168,6 +169,19 @@
       box-shadow:0 10px 26px rgba(155,123,232,.25);border:2px solid var(--pink-soft);transition:.35s cubic-bezier(.3,1.4,.5,1);
       pointer-events:none;text-align:center;font-family:var(--font-head);}
     .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+    /* ชื่อลูกน้อย + เกียรติบัตร */
+    .name-field{background:linear-gradient(135deg,#FFF3F8,#F1ECFF);border:2px dashed var(--pink);border-radius:20px;padding:14px 14px 12px;margin-bottom:18px;}
+    .name-field>label{color:var(--pink-deep);}
+    .c4 .ico{background:#FFF1D0;} .c4 h3{color:#C28A1E;}
+    .file-hidden{display:none;}
+    .photo-thumb{display:none;width:96px;height:96px;object-fit:cover;border-radius:18px;margin:10px auto 0;border:3px solid #fff;box-shadow:0 6px 14px rgba(240,106,155,.2);}
+    .cert-out{display:none;margin-top:18px;text-align:center;}
+    .cert-out img{display:block;width:100%;height:auto;border-radius:18px;box-shadow:0 12px 30px rgba(240,106,155,.25);
+      -webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;}
+    .cert-tip{margin:12px 0 0;font-family:var(--font-head);font-weight:700;color:var(--pink-deep);font-size:16px;}
+    #certBtn{max-width:none;margin-top:6px;}
+    #photoBtn{max-width:none;margin-top:0;}
   </style>
 </head>
 <body>
@@ -215,6 +229,11 @@
     <div class="card c1">
       <div class="card-head"><div class="ico">🍼</div><h3>ข้อมูลแรกเกิดของน้อง<small>กรอกครั้งเดียว ครั้งต่อไประบบจำให้</small></h3></div>
       <span class="tag" id="prefillTag">✓ ดึงข้อมูลเดิมให้แล้ว แก้ไขได้ถ้าไม่ถูกต้อง</span>
+      <div class="field name-field" id="f-babyName">
+        <label for="babyName">ชื่อลูกน้อยสุดที่รัก (ชื่อเล่น หรือ ชื่อจริง ที่ต้องการให้แสดงบนเกียรติบัตร) 🧸</label>
+        <input type="text" id="babyName" maxlength="40" placeholder="เช่น น้องต้นกล้า หรือ ด.ช.ต้นกล้า ใจดี" autocomplete="off">
+        <div class="hint" id="babyNameHint"></div>
+      </div>
       <div class="field" id="f-sex"><label>เพศของน้อง</label><div class="chips" data-key="sex"></div></div>
       <div class="field" id="f-ga"><label>อายุครรภ์ตอนคลอด</label><div class="chips big" data-key="ga"></div></div>
       <div class="row2">
@@ -261,6 +280,29 @@
       <h2 id="resTitle">บันทึกเรียบร้อยแล้วค่ะ</h2>
       <p id="resText"></p>
       <blockquote id="resMsg"></blockquote>
+    </div>
+    <div class="card c4" id="certCard">
+      <div class="card-head"><div class="ico">🏅</div><h3>เกียรติบัตรเชิดชูคุณแม่นมแม่<small id="certSub"></small></h3></div>
+      <div class="note" id="certLocked" style="display:none;margin-top:0">🌷 เกียรติบัตรจะเปิดให้สร้างเมื่อคุณแม่บันทึกติดตามผลช่วง 1, 2, 4 หรือ 6 เดือนค่ะ มาสะสมให้ครบทุกเดือนนะคะ</div>
+      <div id="certBody">
+        <div class="field name-field" id="f-certName">
+          <label for="certName">ชื่อลูกน้อยสุดที่รัก (ชื่อเล่น หรือ ชื่อจริง ที่ต้องการให้แสดงบนเกียรติบัตร) 🧸</label>
+          <input type="text" id="certName" maxlength="40" placeholder="เช่น น้องต้นกล้า หรือ ด.ช.ต้นกล้า ใจดี" autocomplete="off">
+          <div class="hint" id="certNameHint"></div>
+        </div>
+        <div class="field">
+          <label>รูปถ่ายคู่กับลูกน้อย (ไม่บังคับ)</label>
+          <input type="file" id="certPhoto" class="file-hidden" accept="image/*">
+          <button class="btn soft" id="photoBtn" type="button">📷 เลือกรูปถ่ายคู่กับลูก</button>
+          <div class="hint" id="photoName" style="text-align:center"></div>
+          <img id="photoThumb" class="photo-thumb" alt="รูปที่เลือก">
+        </div>
+        <button class="btn" id="certBtn" type="button">🎀 สร้างเกียรติบัตร</button>
+        <div class="cert-out" id="certOut">
+          <img id="certImg" alt="เกียรติบัตรเชิดชูคุณแม่นมแม่">
+          <p class="cert-tip">กดค้างที่รูปภาพเพื่อบันทึกลงเครื่อง แล้วแชร์อวดความภูมิใจได้เลย!</p>
+        </div>
+      </div>
     </div>
     <div class="card">
       <div class="card-head c2"><div class="ico">📈</div><h3>กราฟการเติบโตของน้อง<small>น้ำหนักตามอายุ เทียบกับเกณฑ์ WHO (<span id="sexLabel"></span>)</small></h3></div>
@@ -342,7 +384,454 @@
   };
   // =================================================================
 
-  const state = { userId: "TEST_MODE", testCode: "", bfCode: "", history: [], sel: {}, ageAuto: true, done: false };
+  const HOSP_LOGO = "data:image/png;base64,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";   // ตราโรงพยาบาล (Base64 กัน CORS ตอนบันทึกรูป)
+  // =====================================================================
+  //  เกียรติบัตรนมแม่ (Breastfeeding Milestone Certificate) — วาดด้วย HTML5 Canvas 1080 × 1350 px
+  //  ระดับ 1: ครบ 1 / 2 / 4 เดือน (พาสเทล)   ระดับ 2: ครบ 6 เดือน (Gold Standard)
+  // =====================================================================
+  const CERT_W = 1080, CERT_H = 1350;
+  const CERT_FONT = "Mali, Prompt, Sarabun, 'Noto Sans Thai', Loma, sans-serif";
+  const CERT_FONT2 = "Prompt, Mali, Sarabun, 'Noto Sans Thai', Loma, sans-serif";
+  const HOSP_NAME = "โรงพยาบาลประจวบคีรีขันธ์";
+  const CLINIC_NAME = "คลินิกนมแม่ โรงพยาบาลประจวบคีรีขันธ์";
+
+  // ---------- ชื่อน้อง: จัดรูปแบบอัจฉริยะ ----------
+  // - ขึ้นต้น "บุตรของ" / "บุตรนาง" → ไม่ใช้ (ถือว่ายังไม่ได้ตั้งชื่อ)
+  // - ขึ้นต้น น้อง / ด.ช. / ด.ญ. / เด็กชาย / เด็กหญิง / หนู → ใช้ตามที่พิมพ์
+  // - นอกนั้น → เติม "น้อง" นำหน้า
+  function isHospitalBabyName(raw) { return /^\s*บุตร\s*(ของ|นาง)/.test(String(raw || "")); }
+  function formatBabyName(raw) {
+    let s = String(raw == null ? "" : raw).replace(/\s+/g, " ").trim();
+    if (!s || isHospitalBabyName(s)) return "";
+    if (s.length > 40) s = s.slice(0, 40).trim();
+    if (/^(น้อง|เด็กชาย|เด็กหญิง|หนู)/.test(s)) return s;
+    if (/^ด\s*\.\s*[ชญ]/.test(s) || /^ด[ชญ](\s|\.)/.test(s)) return s;
+    return "น้อง" + s;
+  }
+  function formatMotherName(raw) {
+    let s = String(raw == null ? "" : raw).replace(/\s+/g, " ").trim();
+    s = s.replace(/^(นางสาว|น\.ส\.|น\.ส|นส\.|นาง|คุณแม่|คุณ)\s*/, "");
+    return s ? "คุณแม่" + s : "";
+  }
+
+  // ---------- เครื่องมือวาด ----------
+  function mkRng(seed) {
+    return function () {
+      seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+      let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function rrPath(c, x, y, w, h, r) {
+    c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+  }
+  function bez(P, t) {
+    const u = 1 - t;
+    return [u*u*u*P[0][0] + 3*u*u*t*P[1][0] + 3*u*t*t*P[2][0] + t*t*t*P[3][0],
+            u*u*u*P[0][1] + 3*u*u*t*P[1][1] + 3*u*t*t*P[2][1] + t*t*t*P[3][1]];
+  }
+  function bezD(P, t) {
+    const u = 1 - t;
+    return [3*u*u*(P[1][0]-P[0][0]) + 6*u*t*(P[2][0]-P[1][0]) + 3*t*t*(P[3][0]-P[2][0]),
+            3*u*u*(P[1][1]-P[0][1]) + 6*u*t*(P[2][1]-P[1][1]) + 3*t*t*(P[3][1]-P[2][1])];
+  }
+  // ริบบิ้นพลิ้ว: เส้นกลางเป็นเบซิเยร์ ความกว้างเปลี่ยนตามตำแหน่ง (ทำเอฟเฟกต์บิด)
+  function ribbon(c, P, w, fill, stroke, wfun) {
+    const N = 70, A = [], B = [];
+    for (let i = 0; i <= N; i++) {
+      const t = i / N, p = bez(P, t), d = bezD(P, t), len = Math.hypot(d[0], d[1]) || 1;
+      const ww = (wfun ? wfun(t) : 1) * w / 2, nx = -d[1] / len, ny = d[0] / len;
+      A.push([p[0] + nx * ww, p[1] + ny * ww]); B.push([p[0] - nx * ww, p[1] - ny * ww]);
+    }
+    c.beginPath(); c.moveTo(A[0][0], A[0][1]);
+    A.forEach(p => c.lineTo(p[0], p[1])); for (let i = N; i >= 0; i--) c.lineTo(B[i][0], B[i][1]);
+    c.closePath(); c.fillStyle = fill; c.fill();
+    if (stroke) { c.lineWidth = 2; c.strokeStyle = stroke; c.stroke(); }
+  }
+  function sparkle(c, x, y, s, col, a) {
+    c.save(); c.translate(x, y); c.globalAlpha = a == null ? 1 : a; c.fillStyle = col;
+    c.beginPath();
+    for (let i = 0; i < 8; i++) { const r = i % 2 ? s * .18 : s, ang = i * Math.PI / 4 - Math.PI / 2; c.lineTo(Math.cos(ang) * r, Math.sin(ang) * r); }
+    c.closePath(); c.fill(); c.restore();
+  }
+  function heartPath(c, x, y, s) {
+    c.beginPath(); c.moveTo(x, y + s * .35);
+    c.bezierCurveTo(x - s * .9, y - s * .35, x - s * .35, y - s * .95, x, y - s * .38);
+    c.bezierCurveTo(x + s * .35, y - s * .95, x + s * .9, y - s * .35, x, y + s * .35);
+    c.closePath();
+  }
+  function heart(c, x, y, s, col, a, rot) {
+    c.save(); c.globalAlpha = a == null ? 1 : a; c.translate(x, y); c.rotate(rot || 0);
+    heartPath(c, 0, 0, s); c.fillStyle = col; c.fill(); c.restore();
+  }
+  function leaf(c, x, y, len, ang, col, col2) {
+    c.save(); c.translate(x, y); c.rotate(ang);
+    const w = len * .26;
+    c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(len * .5, -w, len, 0); c.quadraticCurveTo(len * .5, w, 0, 0); c.closePath();
+    c.fillStyle = col; c.fill();
+    c.strokeStyle = col2 || "rgba(255,255,255,.55)"; c.lineWidth = 1.6;
+    c.beginPath(); c.moveTo(len * .05, 0); c.lineTo(len * .92, 0); c.stroke(); c.restore();
+  }
+  function branch(c, x, y, len, ang, n, col, col2) {
+    for (let i = 0; i < n; i++) {
+      const t = (i + 1) / (n + 1), px = x + Math.cos(ang) * len * t, py = y + Math.sin(ang) * len * t;
+      leaf(c, px, py, len * .32, ang - .75, col, col2); leaf(c, px, py, len * .32, ang + .75, col, col2);
+    }
+    leaf(c, x + Math.cos(ang) * len, y + Math.sin(ang) * len, len * .3, ang, col, col2);
+    c.strokeStyle = "rgba(120,150,120,.7)"; c.lineWidth = 2.2;
+    c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len); c.stroke();
+  }
+  function blossom(c, x, y, r, petal, edge, core, n) {   // ดอกไม้ห้ากลีบ
+    n = n || 5; c.save(); c.translate(x, y);
+    for (let i = 0; i < n; i++) {
+      c.save(); c.rotate(i / n * Math.PI * 2);
+      const g = c.createRadialGradient(0, -r * .6, r * .1, 0, -r * .6, r * .8);
+      g.addColorStop(0, "#fff"); g.addColorStop(.35, petal); g.addColorStop(1, edge);
+      c.beginPath(); c.ellipse(0, -r * .62, r * .42, r * .62, 0, 0, Math.PI * 2); c.fillStyle = g; c.fill(); c.restore();
+    }
+    const g2 = c.createRadialGradient(0, 0, 0, 0, 0, r * .3);
+    g2.addColorStop(0, "#FFE9A8"); g2.addColorStop(1, core);
+    c.beginPath(); c.arc(0, 0, r * .26, 0, Math.PI * 2); c.fillStyle = g2; c.fill();
+    c.fillStyle = "rgba(255,255,255,.7)";
+    for (let i = 0; i < 7; i++) { const a = i * 0.9; c.beginPath(); c.arc(Math.cos(a) * r * .14, Math.sin(a) * r * .14, r * .025, 0, 7); c.fill(); }
+    c.restore();
+  }
+  function rose(c, x, y, r, pal) {                      // กุหลาบซ้อนชั้น
+    c.save(); c.translate(x, y);
+    const layers = [{ n: 7, rr: 1, col: pal[0], pr: .5 }, { n: 6, rr: .74, col: pal[1], pr: .48 }, { n: 5, rr: .5, col: pal[2], pr: .46 }, { n: 4, rr: .26, col: pal[3], pr: .5 }];
+    layers.forEach((L, li) => {
+      for (let i = 0; i < L.n; i++) {
+        const a = i / L.n * Math.PI * 2 + li * .7, px = Math.cos(a) * r * L.rr * .6, py = Math.sin(a) * r * L.rr * .6, pr = r * (L.pr * L.rr + .12);
+        const g = c.createRadialGradient(px - pr * .3, py - pr * .3, pr * .1, px, py, pr);
+        g.addColorStop(0, "rgba(255,255,255,.9)"); g.addColorStop(.45, L.col); g.addColorStop(1, pal[4]);
+        c.beginPath(); c.arc(px, py, pr, 0, Math.PI * 2); c.fillStyle = g; c.fill();
+        c.strokeStyle = "rgba(190,90,120,.28)"; c.lineWidth = 1.4; c.stroke();
+      }
+    });
+    c.strokeStyle = "rgba(190,90,120,.5)"; c.lineWidth = 1.8; c.beginPath();
+    for (let t = 0; t < 9; t += .25) { const rad = r * .03 + t * r * .02; c.lineTo(Math.cos(t * 1.4) * rad, Math.sin(t * 1.4) * rad); }
+    c.stroke(); c.restore();
+  }
+  function goldGrad(c, x0, y0, x1, y1) {
+    const g = c.createLinearGradient(x0, y0, x1, y1);
+    g.addColorStop(0, "#9C6B1F"); g.addColorStop(.25, "#F4D58A"); g.addColorStop(.5, "#C9962F"); g.addColorStop(.75, "#F8E3A6"); g.addColorStop(1, "#A8761F");
+    return g;
+  }
+  function fitFont(c, text, weight, size, minSize, maxW, fam) {
+    let s = size;
+    while (s > minSize) { c.font = `${weight} ${s}px ${fam || CERT_FONT}`; if (c.measureText(text).width <= maxW) break; s -= 2; }
+    c.font = `${weight} ${s}px ${fam || CERT_FONT}`; return s;
+  }
+  // ข้อความหลายสีในบรรทัดเดียว segs = [{t, fill, stroke}]
+  function drawSegs(c, segs, cx, y, size, weight, strokeW) {
+    c.font = `${weight} ${size}px ${CERT_FONT}`;
+    const gap = size * .28, ws = segs.map(s => c.measureText(s.t).width);
+    const total = ws.reduce((a, b) => a + b, 0) + gap * (segs.length - 1);
+    let x = cx - total / 2;
+    c.textAlign = "left"; c.textBaseline = "alphabetic"; c.lineJoin = "round";
+    segs.forEach((s, i) => {
+      const fill = typeof s.fill === "function" ? s.fill(x, ws[i]) : s.fill;
+      c.save(); c.shadowColor = "rgba(120,80,150,.28)"; c.shadowBlur = 10; c.shadowOffsetY = 4;
+      c.lineWidth = strokeW; c.strokeStyle = "#fff"; c.strokeText(s.t, x, y); c.restore();
+      c.fillStyle = fill; c.fillText(s.t, x, y); x += ws[i] + gap;
+    });
+    c.textAlign = "left";
+  }
+  function totalSegWidth(c, segs, size, weight) {
+    c.font = `${weight} ${size}px ${CERT_FONT}`;
+    return segs.reduce((a, s) => a + c.measureText(s.t).width, 0) + size * .28 * (segs.length - 1);
+  }
+  // ข้อความตัวหนา/ปกติผสมในบรรทัดเดียว parts = [[text, bold]]
+  function drawRich(c, parts, cx, y, size, color, boldColor) {
+    const w = parts.map(p => { c.font = `${p[1] ? 700 : 500} ${size}px ${CERT_FONT}`; return c.measureText(p[0]).width; });
+    const total = w.reduce((a, b) => a + b, 0); let x = cx - total / 2;
+    c.textAlign = "left"; c.textBaseline = "alphabetic";
+    parts.forEach((p, i) => { c.font = `${p[1] ? 700 : 500} ${size}px ${CERT_FONT}`; c.fillStyle = p[1] ? (boldColor || color) : color; c.fillText(p[0], x, y); x += w[i]; });
+  }
+  function richWidth(c, parts, size) {
+    return parts.reduce((a, p) => { c.font = `${p[1] ? 700 : 500} ${size}px ${CERT_FONT}`; return a + c.measureText(p[0]).width; }, 0);
+  }
+  function coverImage(c, img, x, y, w, h) {             // ตัดภาพแบบ cover (กึ่งกลาง) ไม่ยืด ไม่บีบ
+    const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+    const s = Math.max(w / iw, h / ih), sw = w / s, sh = h / s;
+    c.drawImage(img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, x, y, w, h);
+  }
+  function drawLogo(c, logoImg, cx, cy, size) {
+    if (!logoImg) return;
+    c.save(); c.shadowColor = "rgba(255,255,255,.9)"; c.shadowBlur = 18;
+    c.drawImage(logoImg, cx - size / 2, cy - size / 2, size, size); c.restore();
+  }
+  function placeholderPhoto(c, x, y, w, h, c1, c2) {
+    const g = c.createLinearGradient(x, y, x + w, y + h); g.addColorStop(0, c1); g.addColorStop(1, c2);
+    c.fillStyle = g; c.fillRect(x, y, w, h);
+    heart(c, x + w / 2, y + h / 2, Math.min(w, h) * .32, "rgba(255,255,255,.75)");
+    sparkle(c, x + w * .28, y + h * .3, 24, "#fff", .9); sparkle(c, x + w * .74, y + h * .66, 18, "#fff", .9);
+  }
+
+  // ---------- ข้อความท้ายเกียรติบัตร ----------
+  function monthlyLines(kind) {
+    if (kind === "formula") return [
+      [["ขอชื่นชมในความรักและความตั้งใจ", 0]],
+      [["ที่", 0], ["ดูแลลูกน้อยอย่างเต็มที่", 1], ["ทุกวัน", 0]],
+      [["และกลับมา", 0], ["ติดตามการเติบโตของน้อง", 1], ["อย่างต่อเนื่อง", 0]]
+    ];
+    if (kind === "mixed") return [
+      [["ขอชื่นชมในความรักและความมุ่งมั่น", 0]],
+      [["ที่", 0], ["มอบน้ำนมแม่", 1], ["ร่วมกับความรักและการดูแลอย่างเต็มที่", 0]],
+      [["เป็นกำลังใจและ", 0], ["ต้นแบบในการเลี้ยงดู", 1], ["ลูกน้อย", 0]]
+    ];
+    return [
+      [["ขอชื่นชมในความรักและความมุ่งมั่น", 0]],
+      [["ที่", 0], ["มอบน้ำนม", 1], ["แม่ซึ่งเป็นยาวิเศษให้", 0]],
+      [["เกียรติและกำลังใจในการเป็น", 0], ["ต้นแบบในการเลี้ยงดู", 1]]
+    ];
+  }
+  function goldLines(kind) {
+    if (kind === "ebf") return ["สุดยอดคุณแม่นักสู้ มอบน้ำนมแม่อย่างเดียวได้สำเร็จครบ 6 เดือนเต็ม", "ตามมาตรฐานองค์การอนามัยโลก (WHO)"];
+    if (kind === "mixed") return ["สุดยอดคุณแม่นักสู้ มอบความรักและน้ำนมแม่ซึ่งเป็นยาวิเศษ", "ให้ลูกน้อยเติบโตแข็งแรงครบ 6 เดือนเต็ม"];
+    return ["สุดยอดคุณแม่ที่ดูแลลูกน้อยด้วยความรักเต็มหัวใจ", "จนเติบโตแข็งแรงครบ 6 เดือนเต็ม"];
+  }
+
+  // ---------- ระดับที่ 1 : รายเดือน (1 / 2 / 4 เดือน) ----------
+  const TIER = {
+    1: { name: "ครบ 1 เดือน", bg: ["#E2F1FC", "#FFF1F7", "#FFE2EE"], badge: ["#FFB8D1", "#FFE3EE", "#C9E6FA"], txt: ["#E8478C", "#B65BD6"], sw: ["rgba(255,170,205,.55)", "rgba(160,210,245,.55)"], heart: "#FF8FB5", foot: ["#FFD3E3", "#CFE8FA"] },
+    2: { name: "ครบ 2 เดือน", bg: ["#D9EEFC", "#F0F7FF", "#E9F3FF"], badge: ["#A9D8F5", "#E3F3FE", "#D6CBFA"], txt: ["#2F8BD0", "#5B6FE0"], sw: ["rgba(150,205,245,.6)", "rgba(215,200,250,.55)"], heart: "#79BDEB", foot: ["#C8E4F9", "#E1D7FB"] },
+    4: { name: "ครบ 4 เดือน", bg: ["#EADFFB", "#F8F1FF", "#FFE9F4"], badge: ["#CDB8F7", "#F3ECFF", "#FFCDE3"], txt: ["#7E58D8", "#D2559F"], sw: ["rgba(200,175,245,.6)", "rgba(255,185,215,.55)"], heart: "#B79AF0", foot: ["#E2D5FA", "#FFD3E6"] }
+  };
+
+  function drawMonthly(c, o) {
+    const T = TIER[o.tier], R = mkRng(o.tier * 977 + 11), W = CERT_W, H = CERT_H;
+    // พื้นหลัง
+    const bg = c.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, T.bg[0]); bg.addColorStop(.45, T.bg[1]); bg.addColorStop(1, T.bg[2]);
+    c.fillStyle = bg; c.fillRect(0, 0, W, H);
+    [[120, 160, 330, "rgba(255,200,222,.55)"], [980, 260, 360, "rgba(190,225,250,.55)"], [200, 1000, 380, "rgba(255,215,230,.6)"], [940, 1080, 340, "rgba(205,225,250,.55)"]].forEach(a => {
+      const g = c.createRadialGradient(a[0], a[1], 0, a[0], a[1], a[2]); g.addColorStop(0, a[3]); g.addColorStop(1, "rgba(255,255,255,0)");
+      c.fillStyle = g; c.fillRect(0, 0, W, H);
+    });
+    // ริบบิ้นมุมบน
+    ribbon(c, [[-40, 40], [160, 20], [240, 160], [480, 20]], 120, T.sw[1], null, t => .5 + .5 * Math.sin(t * 3.1));
+    ribbon(c, [[-30, 190], [120, 150], [190, 80], [330, -20]], 80, T.sw[0], null, t => .6 + .4 * Math.cos(t * 2.6));
+    ribbon(c, [[W + 40, 40], [W - 160, 20], [W - 240, 160], [W - 480, 20]], 120, T.sw[0], null, t => .5 + .5 * Math.sin(t * 3.1));
+    ribbon(c, [[W + 30, 190], [W - 120, 150], [W - 190, 80], [W - 330, -20]], 80, T.sw[1], null, t => .6 + .4 * Math.cos(t * 2.6));
+    // คลื่นล่าง
+    ribbon(c, [[-40, 1260], [300, 1160], [650, 1330], [W + 40, 1210]], 90, T.sw[0], null, t => .55 + .45 * Math.sin(t * 3.4 + 1));
+    ribbon(c, [[-40, 1300], [320, 1230], [700, 1350], [W + 40, 1270]], 70, T.sw[1], null, t => .6 + .4 * Math.cos(t * 3));
+    // ประกายและหัวใจ
+    for (let i = 0; i < 26; i++) {
+      const x = 30 + R() * (W - 60), y = 230 + R() * 1000;
+      if (x > 250 && x < 830 && y > 540 && y < 1110) continue;
+      if (y > 230 && y < 530 && x > 40 && x < 1040) continue;
+      if (y > 1100 && y < 1290 && x > 120 && x < 960) continue;
+      if (R() > .5) sparkle(c, x, y, 8 + R() * 14, R() > .5 ? "#FFC2D6" : "#BFE0F7", .85);
+      else heart(c, x, y, 9 + R() * 11, R() > .5 ? T.heart : "#C9B3F5", .75, (R() - .5) * .8);
+    }
+    // โลโก้ + หัวข้อ
+    drawLogo(c, o.logo, W / 2, 128, 168);
+    c.textAlign = "center"; c.textBaseline = "alphabetic";
+    c.fillStyle = "#33295A"; fitFont(c, HOSP_NAME + " ขอชื่นชมและยกย่อง", 500, 42, 28, 900);
+    c.fillText(HOSP_NAME + " ขอชื่นชมและยกย่อง", W / 2, 292);
+    drawNames(c, o, 372, "#E8478C", "#B65BD6", "#7A5BC8", "#2F8BD0", "#5B6FE0", T);
+    // ป้ายก้อนเมฆ (แคปซูลขอบหยักโค้งนุ่ม)
+    const bx = W / 2, by = 470, a = 250, b = 46;
+    const cloud = (fn) => {
+      rrPath(c, bx - a, by - b, a * 2, b * 2, b); fn();
+      const n = 22, per = [];
+      for (let k = 0; k < n; k++) { const x = bx - a + b + (a * 2 - b * 2) * (k + .5) / n; per.push([x, by - b + 3], [x, by + b - 3]); }
+      for (let k = 0; k < 6; k++) { const t = -Math.PI / 2 + Math.PI * (k + .5) / 6; per.push([bx + a - b + Math.cos(t) * (b - 2), by + Math.sin(t) * (b - 2)], [bx - a + b - Math.cos(t) * (b - 2), by - Math.sin(t) * (b - 2)]); }
+      per.forEach(p => { c.beginPath(); c.arc(p[0], p[1], 15, 0, Math.PI * 2); fn(); });
+    };
+    c.save(); c.shadowColor = "rgba(160,120,210,.35)"; c.shadowBlur = 20; c.shadowOffsetY = 8;
+    c.fillStyle = "#fff"; c.strokeStyle = "#fff"; c.lineWidth = 12; c.lineJoin = "round";
+    cloud(() => { c.fill(); c.stroke(); });
+    c.restore();
+    const bgd = c.createLinearGradient(bx - a, by, bx + a, by);
+    bgd.addColorStop(0, T.badge[0]); bgd.addColorStop(.5, T.badge[1]); bgd.addColorStop(1, T.badge[2]);
+    c.fillStyle = bgd; cloud(() => c.fill());
+    heart(c, bx + a - 10, by - b - 4, 26, T.heart, 1, .35);
+    const tg = c.createLinearGradient(bx - 150, 0, bx + 150, 0); tg.addColorStop(0, T.txt[0]); tg.addColorStop(1, T.txt[1]);
+    c.font = `700 68px ${CERT_FONT}`; c.textAlign = "center"; c.lineJoin = "round";
+    c.lineWidth = 9; c.strokeStyle = "rgba(255,255,255,.95)"; c.strokeText(T.name, bx, by + 24);
+    c.fillStyle = tg; c.fillText(T.name, bx, by + 24);
+    // กรอบรูป
+    const fx = 290, fy = 560, fw = 500, fh = 490, fr = 60;
+    c.save(); c.shadowColor = "rgba(255,150,170,.55)"; c.shadowBlur = 34;
+    rrPath(c, fx - 14, fy - 14, fw + 28, fh + 28, fr + 12); c.fillStyle = "#fff"; c.fill(); c.restore();
+    c.save(); rrPath(c, fx, fy, fw, fh, fr); c.clip();
+    if (o.photo) coverImage(c, o.photo, fx, fy, fw, fh); else placeholderPhoto(c, fx, fy, fw, fh, "#FFF0F5", "#FFE2D3");
+    c.restore();
+    rrPath(c, fx, fy, fw, fh, fr); c.lineWidth = 6; c.strokeStyle = "rgba(255,200,190,.9)"; c.stroke();
+    // ดอกไม้
+    branch(c, fx + 20, fy + fh - 30, 170, -2.3, 4, "#A9C9AE", "rgba(255,255,255,.5)");
+    branch(c, fx + 40, fy + fh - 6, 120, -1.9, 3, "#B7D3B8");
+    branch(c, fx + fw - 10, fy + fh - 40, 190, -1.2, 4, "#A9C9AE");
+    branch(c, fx + fw + 6, fy + 10, 150, 1.0, 3, "#B7D3B8");
+    blossom(c, fx - 6, fy + fh - 60, 74, "#FFC6D8", "#F59AB8", "#F0A33A");
+    blossom(c, fx + 56, fy + fh - 14, 60, "#FFD3E1", "#F7A7C1", "#F0A33A");
+    blossom(c, fx + 116, fy + fh - 84, 36, "#FFE0EA", "#F9B3C9", "#F0A33A", 6);
+    blossom(c, fx + fw + 14, fy + 78, 62, "#FFC9DB", "#F598B7", "#F0A33A");
+    blossom(c, fx + fw + 6, fy + 210, 50, "#FFE3D4", "#F9B9A5", "#F0A33A");
+    blossom(c, fx + fw - 4, fy + fh - 130, 36, "#FFCADC", "#F79DBB", "#F0A33A", 6);
+    heart(c, fx - 60, fy + 70, 22, "#D6A4F2", .95, -.2); heart(c, fx + fw + 52, fy + fh - 100, 24, "#FF8FB5", 1, .3);
+    sparkle(c, fx - 48, fy + 14, 22, "#FF9CB8", .95); sparkle(c, fx - 20, fy + 130, 13, "#9CCFF2"); sparkle(c, fx + fw + 70, fy + 230, 20, "#FFB6CC"); sparkle(c, fx + fw + 40, fy + fh + 18, 22, "#FF9CB8");
+    // ข้อความท้าย
+    const L = monthlyLines(o.kind);
+    let size = 36; while (size > 26 && Math.max.apply(null, L.map(l => richWidth(c, l, size))) > 900) size -= 2;
+    L.forEach((l, i) => drawRich(c, l, W / 2, 1160 + i * 55, size, "#2C2A5E", "#1F2E78"));
+    // แถบล่าง
+    const fg = c.createLinearGradient(0, 0, W, 0); fg.addColorStop(0, T.foot[0]); fg.addColorStop(1, T.foot[1]);
+    c.fillStyle = fg; c.fillRect(0, 1292, W, 58);
+    c.fillStyle = "rgba(255,255,255,.65)"; c.fillRect(0, 1292, W, 3);
+    c.fillStyle = "#33295A"; c.textAlign = "center"; fitFont(c, CLINIC_NAME, 500, 34, 24, 900);
+    c.fillText(CLINIC_NAME, W / 2, 1332); c.textAlign = "left";
+  }
+
+  // ชื่อแม่ + "และ" + ชื่อน้อง (ลดขนาด/ขึ้นบรรทัดใหม่ถ้ายาว)
+  function drawNames(c, o, y, m0, m1, andCol, b0, b1, T) {
+    const mother = o.motherName, baby = o.babyName, W = CERT_W;
+    const grad = (a, b) => (x, w) => { const g = c.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, a); g.addColorStop(1, b); return g; };
+    const segs = [];
+    if (mother) segs.push({ t: mother, fill: grad(m0, m1) });
+    if (mother) segs.push({ t: "และ", fill: andCol });
+    segs.push({ t: baby, fill: grad(b0, b1) });
+    let size = 66;
+    while (size > 38 && totalSegWidth(c, segs, size, 700) > 980) size -= 2;
+    if (totalSegWidth(c, segs, size, 700) > 980 && mother) {          // ยังยาวเกิน → 2 บรรทัด
+      size = 50;
+      while (size > 34 && Math.max(totalSegWidth(c, [segs[0]], size, 700), totalSegWidth(c, segs.slice(1), size, 700)) > 980) size -= 2;
+      drawSegs(c, [segs[0]], W / 2, y - 28, size, 700, 8);
+      drawSegs(c, segs.slice(1), W / 2, y - 28 + size * 1.0, size, 700, 8);
+    } else drawSegs(c, segs, W / 2, y, size, 700, 9);
+  }
+
+  // ---------- ระดับที่ 2 : Gold Standard 6 เดือน ----------
+  function drawGold(c, o) {
+    const W = CERT_W, H = CERT_H, R = mkRng(606);
+    const bg = c.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#FFF6EC"); bg.addColorStop(.55, "#FFEDE8"); bg.addColorStop(1, "#FFDDE4");
+    c.fillStyle = bg; c.fillRect(0, 0, W, H);
+    const gl = c.createRadialGradient(W / 2, 640, 50, W / 2, 640, 620); gl.addColorStop(0, "rgba(255,255,255,.85)"); gl.addColorStop(1, "rgba(255,255,255,0)");
+    c.fillStyle = gl; c.fillRect(0, 0, W, H);
+    // ริบบิ้นทอง-ชมพู-ฟ้า
+    c.save(); c.translate(0, 55);
+    const pink = "#F6B3C7", pinkD = "#EE97B2", blue = "#B5D3F4";
+    ribbon(c, [[-60, 780], [220, 800], [320, 960], [-40, 1040]], 118, "rgba(246,170,195,.95)", "rgba(210,150,90,.8)", t => .45 + .55 * Math.abs(Math.cos(t * 2.2)));
+    ribbon(c, [[-50, 700], [250, 780], [330, 930], [470, 1000]], 74, goldGrad(c, 0, 700, 330, 950), "rgba(150,100,30,.5)", t => .5 + .5 * Math.sin(t * 3.1 + .4));
+    ribbon(c, [[-40, 840], [200, 860], [300, 990], [440, 965]], 54, "#BCD7F6", "rgba(120,160,215,.7)", t => .4 + .6 * Math.abs(Math.sin(t * 2.6)));
+    ribbon(c, [[W + 60, 750], [W - 240, 790], [W - 330, 960], [W + 40, 1040]], 118, "rgba(246,170,195,.95)", "rgba(210,150,90,.8)", t => .45 + .55 * Math.abs(Math.cos(t * 2.2 + .5)));
+    ribbon(c, [[W + 50, 880], [W - 240, 860], [W - 330, 1010], [W - 470, 1030]], 62, "#BCD7F6", "rgba(120,160,215,.7)", t => .45 + .55 * Math.abs(Math.sin(t * 2.3)));
+    ribbon(c, [[W + 40, 740], [W - 220, 790], [W - 320, 940], [W - 480, 990]], 70, goldGrad(c, W, 740, W - 400, 960), "rgba(150,100,30,.5)", t => .5 + .5 * Math.sin(t * 3 + 1));
+    c.restore();
+    // ประกาย
+    for (let i = 0; i < 30; i++) {
+      const x = 20 + R() * (W - 40), y = 200 + R() * 1080;
+      if (x > 250 && x < 830 && y > 540 && y < 1150) continue;
+      if (y > 230 && y < 530 && x > 40 && x < 1040) continue;
+      if (y > 1140 && y < 1290 && x > 100 && x < 980) continue;
+      if (R() > .22) sparkle(c, x, y, 7 + R() * 15, "#E7C169", .9);
+      else { c.fillStyle = "#E7C169"; c.beginPath(); c.arc(x, y, 3 + R() * 3, 0, 7); c.fill(); }
+    }
+    // กุหลาบมุม
+    const P1 = ["#FFC9D9", "#FFB3CA", "#FF9DBA", "#F989AB", "#F3A3BC"], P2 = ["#FFD6E1", "#FFC1D3", "#FFAAC4", "#F992B0", "#F3A9C0"];
+    const corner = (x, y, sx, sy, a) => {
+      c.save(); c.translate(x, y); c.scale(sx, sy); c.rotate(a);
+      branch(c, 0, 0, 230, .55, 5, "#A9C7A8", "rgba(255,255,255,.45)"); branch(c, 0, 0, 200, 1.15, 4, "#B9D3B6"); branch(c, 0, 0, 170, -.1, 3, "#B9D3B6");
+      rose(c, 70, 70, 74, P1); rose(c, 165, 38, 52, P2); rose(c, 38, 175, 48, P2); rose(c, 120, 128, 38, P1);
+      c.restore();
+    };
+    corner(0, 0, .85, .85, 0); corner(W, 0, -.85, .85, 0); corner(0, H - 10, .6, -.6, 0); corner(W, H - 10, -.6, -.6, 0);
+    // โลโก้ + ข้อความหัว
+    drawLogo(c, o.logo, W / 2, 125, 170);
+    c.textAlign = "center"; c.fillStyle = "#4A2230"; fitFont(c, HOSP_NAME + " ขอชื่นชมและยกย่อง", 500, 42, 28, 820);
+    c.fillText(HOSP_NAME + " ขอชื่นชมและยกย่อง", W / 2, 292);
+    drawNames(c, o, 372, "#D93C85", "#EC5C94", "#B8863B", "#1E88C8", "#2F9BD8", null);
+    // ริบบิ้นแบนเนอร์ + เหรียญ
+    const label = o.kind === "formula" ? "ครบ 6 เดือน • คุณแม่แสนเก่ง" : "ครบ 6 เดือน • สำเร็จตามมาตรฐานสากล";
+    const bx0 = 200, bx1 = 940, by0 = 425, bh = 86;
+    c.save(); c.shadowColor = "rgba(190,110,130,.35)"; c.shadowBlur = 14; c.shadowOffsetY = 6;
+    c.beginPath(); c.moveTo(bx0, by0); c.lineTo(bx1, by0); c.lineTo(bx1 + 54, by0 + 10); c.lineTo(bx1 + 6, by0 + 10); c.lineTo(bx1 + 6, by0 + bh + 18); c.lineTo(bx1 - 40, by0 + bh); c.lineTo(bx0, by0 + bh); c.closePath();
+    const pg = c.createLinearGradient(0, by0, 0, by0 + bh); pg.addColorStop(0, "#F9C3D3"); pg.addColorStop(.5, "#F7AFC5"); pg.addColorStop(1, "#F2A0BA");
+    c.fillStyle = pg; c.fill(); c.restore();
+    c.fillStyle = goldGrad(c, bx0, 0, bx1, 0); c.fillRect(bx0, by0 + 5, bx1 - bx0, 3); c.fillRect(bx0, by0 + bh - 8, bx1 - 40 - bx0, 3);
+    c.beginPath(); c.moveTo(bx1 + 6, by0 + 10); c.lineTo(bx1 + 54, by0 + 10); c.lineTo(bx1 + 6, by0 + bh + 18); c.closePath(); c.fillStyle = "#E88CA9"; c.fill();
+    c.fillStyle = "#4A2230"; c.textAlign = "center"; fitFont(c, label, 600, 42, 26, 600);
+    c.fillText(label, (bx0 + 100 + bx1 - 30) / 2, by0 + 57);
+    // เหรียญ (rosette)
+    const mx = 150, my = 468;
+    [[-26, 90], [26, 90]].forEach((d, i) => {
+      c.beginPath(); c.moveTo(mx + d[0] * .3, my + 40); c.lineTo(mx + d[0] * 1.8, my + 118); c.lineTo(mx + d[0] * 1.8 + (i ? 14 : -14), my + 112); c.lineTo(mx + d[0] * .3 + (i ? 28 : -28), my + 38); c.closePath();
+      c.fillStyle = i ? "#F59CB8" : "#F7B2C7"; c.fill(); c.strokeStyle = "#D9A94F"; c.lineWidth = 2; c.stroke();
+    });
+    c.beginPath(); for (let k = 0; k < 360; k++) { const t = k / 360 * Math.PI * 2, r = 84 + 6 * Math.sin(t * 26); c.lineTo(mx + Math.cos(t) * r, my + Math.sin(t) * r); } c.closePath();
+    c.fillStyle = "#F58FAF"; c.fill(); c.strokeStyle = "#E7B35C"; c.lineWidth = 3; c.stroke();
+    c.beginPath(); c.arc(mx, my, 66, 0, Math.PI * 2); c.fillStyle = goldGrad(c, mx - 66, my - 66, mx + 66, my + 66); c.fill();
+    c.beginPath(); c.arc(mx, my, 57, 0, Math.PI * 2); const mg = c.createRadialGradient(mx - 14, my - 18, 6, mx, my, 60); mg.addColorStop(0, "#FFF2C7"); mg.addColorStop(1, "#E5B550");
+    c.fillStyle = mg; c.fill(); c.strokeStyle = "rgba(140,90,20,.5)"; c.lineWidth = 2; c.stroke();
+    c.fillStyle = "#5A3510"; c.textAlign = "center";
+    c.font = `700 24px ${CERT_FONT}`; c.fillText("ครบ", mx, my - 20);
+    c.font = `700 64px ${CERT_FONT2}`; c.fillText("6", mx, my + 30);
+    c.font = `700 22px ${CERT_FONT}`; c.fillText("เดือน", mx, my + 50);
+    // กรอบรูปวงกลมขอบทองหยัก
+    const cx = W / 2, cy = 850, r = 212;
+    c.save(); c.shadowColor = "rgba(190,120,60,.35)"; c.shadowBlur = 26; c.shadowOffsetY = 8;
+    c.beginPath(); for (let k = 0; k <= 360; k++) { const t = k / 360 * Math.PI * 2, rr = r + 40 + 12 * Math.sin(t * 8) * Math.sin(t * 8) + 7 * Math.cos(t * 16); c.lineTo(cx + Math.cos(t) * rr * 1.0, cy + Math.sin(t) * rr * 1.04); } c.closePath();
+    c.fillStyle = goldGrad(c, cx - 300, cy - 300, cx + 300, cy + 300); c.fill(); c.restore();
+    c.beginPath(); for (let k = 0; k <= 360; k++) { const t = k / 360 * Math.PI * 2, rr = r + 32 + 10 * Math.sin(t * 8) * Math.sin(t * 8) + 6 * Math.cos(t * 16); c.lineTo(cx + Math.cos(t) * rr, cy + Math.sin(t) * rr * 1.04); } c.closePath();
+    const rg = c.createLinearGradient(cx, cy - 300, cx, cy + 300); rg.addColorStop(0, "#FFE6EC"); rg.addColorStop(1, "#FFCDD9"); c.fillStyle = rg; c.fill();
+    c.beginPath(); c.arc(cx, cy, r + 12, 0, Math.PI * 2); c.fillStyle = goldGrad(c, cx - r, cy - r, cx + r, cy + r); c.fill();
+    c.save(); c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.clip();
+    if (o.photo) coverImage(c, o.photo, cx - r, cy - r, r * 2, r * 2); else placeholderPhoto(c, cx - r, cy - r, r * 2, r * 2, "#FFF1F4", "#FFE3D6");
+    c.restore();
+    c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.lineWidth = 5; c.strokeStyle = goldGrad(c, cx - r, cy - r, cx + r, cy + r); c.stroke();
+    // โบว์
+    const bwx = cx, bwy = cy - r - 58;
+    [-1, 1].forEach(s => {
+      c.beginPath(); c.moveTo(bwx, bwy); c.bezierCurveTo(bwx + s * 40, bwy - 62, bwx + s * 120, bwy - 66, bwx + s * 150, bwy - 30);
+      c.bezierCurveTo(bwx + s * 125, bwy + 18, bwx + s * 60, bwy + 20, bwx, bwy); c.closePath();
+      const bgr = c.createLinearGradient(bwx, bwy - 60, bwx + s * 150, bwy + 20); bgr.addColorStop(0, "#F59DB9"); bgr.addColorStop(1, "#FBC6D6");
+      c.fillStyle = bgr; c.fill(); c.strokeStyle = "#E0A860"; c.lineWidth = 2.5; c.stroke();
+      c.beginPath(); c.moveTo(bwx, bwy); c.quadraticCurveTo(bwx + s * 14, bwy + 50, bwx + s * 38, bwy + 96); c.lineTo(bwx + s * 8, bwy + 78); c.lineTo(bwx - s * 4, bwy + 98);
+      c.lineTo(bwx + s * 0, bwy + 8); c.closePath(); c.fillStyle = "#F7A9C1"; c.fill(); c.strokeStyle = "#E0A860"; c.stroke();
+    });
+    c.beginPath(); c.ellipse(bwx, bwy, 26, 22, 0, 0, Math.PI * 2); c.fillStyle = "#F48AAD"; c.fill(); c.strokeStyle = "#E0A860"; c.lineWidth = 2.5; c.stroke();
+    // ข้อความท้าย
+    const lines = goldLines(o.kind);
+    c.strokeStyle = goldGrad(c, 300, 0, 780, 0); c.lineWidth = 2; c.beginPath(); c.moveTo(310, 1158); c.lineTo(500, 1158); c.moveTo(580, 1158); c.lineTo(770, 1158); c.stroke();
+    sparkle(c, 540, 1158, 11, "#D9A94F");
+    let sz = 40; while (sz > 24 && Math.max.apply(null, lines.map(l => { c.font = `500 ${sz}px ${CERT_FONT}`; return c.measureText(l).width; })) > 840) sz -= 2;
+    c.font = `500 ${sz}px ${CERT_FONT}`; c.fillStyle = "#3D2230"; c.textAlign = "center";
+    lines.forEach((l, i) => c.fillText(l, W / 2, 1212 + i * 54));
+    // แถบล่าง
+    const fg = c.createLinearGradient(0, 0, W, 0); fg.addColorStop(0, "#E98FA8"); fg.addColorStop(.5, "#F29DB4"); fg.addColorStop(1, "#E98FA8");
+    c.fillStyle = fg; c.fillRect(0, 1294, W, 56); c.fillStyle = goldGrad(c, 0, 0, W, 0); c.fillRect(0, 1294, W, 4);
+    c.fillStyle = "#fff"; fitFont(c, CLINIC_NAME, 600, 34, 24, 860); c.fillText(CLINIC_NAME, W / 2, 1334); c.textAlign = "left";
+  }
+
+  // ---------- ตัวควบคุม ----------
+  let _logoImg = null;
+  function loadImg(src) {
+    return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; });
+  }
+  async function ensureCertAssets() {
+    if (!_logoImg) { try { _logoImg = await loadImg(HOSP_LOGO); } catch (e) { console.warn("logo", e); } }
+    if (document.fonts && document.fonts.load) {
+      const jobs = ["500 40px Mali", "600 40px Mali", "700 40px Mali", "600 40px Prompt", "700 40px Prompt"].map(f => document.fonts.load(f, "ครบ 1 เดือน กขค").catch(() => null));
+      await Promise.race([Promise.all(jobs), new Promise(r => setTimeout(r, 4500))]);
+    }
+  }
+  // tier: 1 | 2 | 4 | 6   kind: "ebf" | "mixed" | "formula"
+  async function renderCertificate(opt) {
+    await ensureCertAssets();
+    const cv = document.createElement("canvas"); cv.width = CERT_W; cv.height = CERT_H;
+    const c = cv.getContext("2d");
+    const o = { tier: opt.tier, kind: opt.kind, motherName: opt.motherName || "", babyName: opt.babyName, photo: opt.photo || null, logo: _logoImg };
+    if (o.tier === 6) drawGold(c, o); else drawMonthly(c, o);
+    return cv;
+  }
+
+  const state = { userId: "TEST_MODE", testCode: "", bfCode: "", history: [], sel: {}, ageAuto: true, done: false,
+    motherName: "", babyDisplayName: "", photo: null, certTier: 0, certKind: "ebf" };
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -504,6 +993,17 @@
     if (b.birthLength != null) { $("birthLength").value = b.birthLength; filled = true; }
     $("prefillTag").classList.toggle("show", filled);
 
+    // ชื่อลูกน้อย: ใช้ค่าจากชีตก่อน ถ้าไม่มีใช้ที่จำไว้ในเครื่อง (เฉพาะรหัส BF เดียวกัน)
+    state.motherName = res.motherName || "";
+    let nm = formatBabyName(b.displayName || "");
+    if (!nm) {
+      const ls = lsGet(LS_NAME), lb = lsGet(LS_BF);
+      if (ls && (!lb || normCode(lb) === normCode(res.bfCode))) nm = formatBabyName(ls);
+    }
+    state.babyDisplayName = nm;
+    setNameFields(nm);
+    if (nm) { lsSet(LS_NAME, nm); lsSet(LS_BF, res.bfCode); }
+
     if (state.history.length) {
       const last = state.history[state.history.length - 1];
       $("lastRecord").style.display = "block";
@@ -527,7 +1027,8 @@
       weight: numVal("weight"), length: numVal("length"),
       milkType: state.sel.milkType || "",
       feedMethod: state.sel.milkType === FORMULA_ONLY ? "" : (state.sel.feedMethod || ""),
-      problems: ordered.join(", "), contact: state.sel.contact || ""
+      problems: ordered.join(", "), contact: state.sel.contact || "",
+      babyDisplayName: formatBabyName($("babyName").value)
     };
   }
 
@@ -535,6 +1036,7 @@
     const bad = [];
     const chk = (key, cond) => { $("f-" + key).classList.toggle("invalid", !cond); if (!cond) bad.push(key); };
     const inRange = (v, lo, hi) => v != null && !isNaN(v) && v >= lo && v <= hi;
+    chk("babyName", !isHospitalBabyName($("babyName").value));
     chk("sex", !!d.sex);
     chk("ga", !!d.ga);
     chk("birthWeight", inRange(d.birthWeight, 0.3, 6));
@@ -550,7 +1052,8 @@
     if (bad.length) {
       $("f-" + bad[0]).scrollIntoView({ behavior: "smooth", block: "center" });
       const numeric = ["birthWeight", "birthLength", "ageMonths", "weight", "length"].includes(bad[0]);
-      toast(numeric ? "ตรวจตัวเลขอีกนิดนะคะ (เช่น 3.25 กก.) 🌷" : "ยังเหลือข้อที่ยังไม่ได้ตอบค่ะ 🌷");
+      toast(bad[0] === "babyName" ? "ชื่อนี้เป็นข้อความจากใบคลอด ลองพิมพ์ชื่อเล่นของน้องแทนนะคะ 🌷"
+        : numeric ? "ตรวจตัวเลขอีกนิดนะคะ (เช่น 3.25 กก.) 🌷" : "ยังเหลือข้อที่ยังไม่ได้ตอบค่ะ 🌷");
     }
     return !bad.length;
   }
@@ -567,6 +1070,7 @@
       if (!res.ok) throw new Error(res.error || "บันทึกไม่สำเร็จ");
       setLoading(false);
       state.done = true;
+      if (d.babyDisplayName) { setNameFields(d.babyDisplayName); rememberName(d.babyDisplayName); }
       showResult(d, res.history || []);
     } catch (err) {
       console.error(err);
@@ -584,6 +1088,7 @@
     $("resMsg").textContent = pickMessage(d);
     $("sexLabel").textContent = d.sex === "หญิง" ? "เด็กหญิง" : "เด็กชาย";
     sprinkleHearts();
+    setupCertificate(d);
     show("resultScreen");
     setTimeout(() => drawChart(d, history), 150);
   }
@@ -700,6 +1205,122 @@
     state.testCode = c;
     loadProfile();
   });
+
+  // ---------------- ชื่อลูกน้อย + เกียรติบัตร (UI) ----------------
+  const LS_NAME = "baby_display_name", LS_BF = "baby_display_name_bf";
+  const lsGet = (k) => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* ใช้ไม่ได้ก็ข้าม */ } };
+  const normCode = (s) => String(s || "").toUpperCase().replace(/[\s\-_]/g, "");
+
+  function setNameFields(v) { $("babyName").value = v; $("certName").value = v; updateNameHints(); }
+  function updateNameHints() {
+    const raw = $("babyName").value.trim();
+    let msg;
+    if (!raw) msg = "💡 พิมพ์ชื่อสั้นๆ ได้เลย ระบบจะเติมคำว่า “น้อง” ให้เองค่ะ";
+    else if (isHospitalBabyName(raw)) msg = "🌷 ชื่อนี้เป็นข้อความจากใบคลอด ลองพิมพ์ชื่อเล่นน่ารักๆ ของน้องแทนนะคะ";
+    else msg = "✨ บนเกียรติบัตรจะแสดงว่า: " + formatBabyName(raw);
+    $("babyNameHint").textContent = msg; $("certNameHint").textContent = msg;
+  }
+  function bindNameInputs() {
+    [["babyName", "certName"], ["certName", "babyName"]].forEach(([a, b]) => {
+      $(a).addEventListener("input", () => { $(b).value = $(a).value; updateNameHints(); });
+      $(a).addEventListener("blur", () => {
+        const f = formatBabyName($(a).value);
+        if ($(a).value.trim() && f) { $(a).value = f; $(b).value = f; updateNameHints(); }
+      });
+    });
+  }
+  function rememberName(nm) {
+    state.babyDisplayName = nm;
+    lsSet(LS_NAME, nm); lsSet(LS_BF, state.bfCode);
+  }
+
+  function milkKindOf(milkType) {
+    const m = String(milkType || "");
+    if (m.indexOf("นมแม่ล้วน") === 0) return "ebf";
+    if (m.indexOf("นมแม่") === 0) return "mixed";
+    return "formula";
+  }
+
+  function setupCertificate(d) {
+    const m = parseInt(d.period, 10);
+    state.certTier = [1, 2, 4, 6].includes(m) ? m : 0;
+    state.certKind = milkKindOf(d.milkType);
+    $("certLocked").style.display = state.certTier ? "none" : "block";
+    $("certBody").style.display = state.certTier ? "block" : "none";
+    $("certOut").style.display = "none";
+    $("certSub").textContent = state.certTier ? `ครบ ${state.certTier} เดือน · ของขวัญจากคลินิกนมแม่ 🎀` : "สะสมให้ครบ 1, 2, 4 และ 6 เดือนนะคะ";
+    if (!$("certName").value) $("certName").value = $("babyName").value;
+    updateNameHints();
+  }
+
+  // ย่อรูปที่เลือกให้ไม่ใหญ่เกินไป (กันเครื่องค้าง) และจัดทิศทางภาพให้ถูกต้อง
+  function loadPhotoFile(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file), im = new Image();
+      im.onload = () => {
+        const w = im.naturalWidth, h = im.naturalHeight, s = Math.min(1, 1600 / Math.max(w, h));
+        const cv = document.createElement("canvas"); cv.width = Math.round(w * s); cv.height = Math.round(h * s);
+        cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
+        URL.revokeObjectURL(url); resolve(cv);
+      };
+      im.onerror = () => { URL.revokeObjectURL(url); reject(new Error("อ่านรูปไม่ได้")); };
+      im.src = url;
+    });
+  }
+
+  async function saveNameToServer(nm) {
+    try {
+      await callGas("POST", null, { action: "saveBabyDisplayName", lineUserId: state.userId, testCode: state.testCode, babyDisplayName: nm });
+    } catch (e) { console.warn("saveBabyDisplayName:", e); }   // เงียบไว้ ไม่ให้ขัดการสร้างเกียรติบัตร
+  }
+
+  async function makeCertificate() {
+    const raw = $("certName").value.trim();
+    const nm = formatBabyName(raw);
+    if (!nm) {
+      $("f-certName").classList.add("invalid");
+      $("certName").focus();
+      toast(isHospitalBabyName(raw) ? "ลองพิมพ์ชื่อเล่นน่ารักๆ ของน้องแทนนะคะ 🌷" : "กรุณากรอกชื่อลูกน้อยก่อนสร้างเกียรติบัตรนะคะ 🌷");
+      return;
+    }
+    $("f-certName").classList.remove("invalid");
+    setNameFields(nm);
+    const changed = nm !== state.babyDisplayName;
+    rememberName(nm);
+    if (changed) saveNameToServer(nm);
+    $("certBtn").disabled = true;
+    setLoading(true, "กำลังสร้างเกียรติบัตร...", "รอสักครู่นะคะ 🎀");
+    try {
+      const cv = await renderCertificate({
+        tier: state.certTier, kind: state.certKind,
+        motherName: formatMotherName(state.motherName), babyName: nm, photo: state.photo
+      });
+      $("certImg").src = cv.toDataURL("image/png");
+      $("certOut").style.display = "block";
+      setTimeout(() => $("certOut").scrollIntoView({ behavior: "smooth", block: "start" }), 120);
+    } catch (e) {
+      console.error(e);
+      toast("สร้างเกียรติบัตรไม่สำเร็จ ลองกดอีกครั้งนะคะ 🙏");
+    } finally {
+      setLoading(false); $("certBtn").disabled = false;
+    }
+  }
+
+  $("photoBtn").addEventListener("click", () => $("certPhoto").click());
+  $("certPhoto").addEventListener("change", async (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    if (!/^image\//.test(f.type)) { toast("เลือกไฟล์รูปภาพเท่านั้นนะคะ 🌷"); return; }
+    try {
+      state.photo = await loadPhotoFile(f);
+      $("photoName").textContent = "✓ เลือกรูปแล้ว: " + f.name;
+      $("photoThumb").src = state.photo.toDataURL("image/jpeg", 0.6); $("photoThumb").style.display = "block";
+      $("photoBtn").textContent = "📷 เปลี่ยนรูปถ่าย";
+    } catch (err) { console.error(err); toast("เปิดรูปนี้ไม่ได้ ลองเลือกรูปอื่นนะคะ 🙏"); }
+  });
+  $("certBtn").addEventListener("click", makeCertificate);
+  bindNameInputs();
 
   // ---------------- เริ่มต้น ----------------
   (async function start() {
