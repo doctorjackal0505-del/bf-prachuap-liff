@@ -113,15 +113,15 @@ var CONFIG = {
   // แก้คลิปตอนไหน แค่อัปไฟล์ใหม่ทับชื่อเดิม เช่น ep3.mp4
   // (ถ้าจะใช้ YouTube แทนบางตอน: type: 'youtube', id: 'รหัสวิดีโอ')
   EPISODES: [
-    { ep: 1, title: 'มหัศจรรย์นมแม่ ยาที่แม่ผลิตเพื่อลูกคนเดียว', type: 'mp4', url: 'ep1.mp4' },
-    { ep: 2, title: 'เปิดโรงงานผลิตน้ำนมในเวลาทอง (การบีบเก็บน้ำนม)', type: 'mp4', url: 'ep2.mp4' },
+    { ep: 1, title: 'นมแม่คือยา', type: 'mp4', url: 'ep1.mp4' },
+    { ep: 2, title: 'เปิดโรงงานน้ำนมในเวลาทอง (บีบเก็บน้ำนม)', type: 'mp4', url: 'ep2.mp4' },
     { ep: 3, title: 'การจัดการและเก็บรักษาน้ำนมแม่', type: 'mp4', url: 'ep3.mp4' },
-    { ep: 4, title: 'การป้ายปากด้วยน้ำนมแม่ (OIT)', type: 'mp4', url: 'ep4.mp4' },
+    { ep: 4, title: 'วัคซีนหยดแรกของลูก (ป้ายปาก OIT)', type: 'mp4', url: 'ep4.mp4' },
     { ep: 5, title: 'อ้อมกอดบำบัด (KMC)', type: 'mp4', url: 'ep5.mp4' },
-    { ep: 6, title: 'การฝึกดูดแบบไม่ใช้น้ำนม (NNS)', type: 'mp4', url: 'ep6.mp4' },
-    { ep: 7, title: 'การเปลี่ยนผ่านสู่เต้าแม่', type: 'mp4', url: 'ep7.mp4' },
-    { ep: 8, title: 'การชั่งน้ำหนักทดสอบปริมาณน้ำนม (Test Weight)', type: 'mp4', url: 'ep8.mp4' },
-    { ep: 9, title: 'การเตรียมตัวกลับบ้านและการดูแลต่อเนื่อง', type: 'mp4', url: 'ep9.mp4' }
+    { ep: 6, title: 'ซ้อมใหญ่ก่อนลงสนามจริง (ดูดเต้าเปล่า NNS)', type: 'mp4', url: 'ep6.mp4' },
+    { ep: 7, title: 'มื้อแรกที่รอคอย (เปลี่ยนผ่านสู่เต้า)', type: 'mp4', url: 'ep7.mp4' },
+    { ep: 8, title: 'ชั่งน้ำหนักทดสอบ (Test Weight)', type: 'mp4', url: 'ep8.mp4' },
+    { ep: 9, title: 'ตัวไกลแต่ใจใกล้กัน (เตรียมกลับบ้าน)', type: 'mp4', url: 'ep9.mp4' }
   ]
 };
 /* ================================================================ */
@@ -184,6 +184,7 @@ function canPosttest() { return S.status && (S.status.allComplete || S.status.un
 
 function renderHome() {
   var s = S.status, html = '';
+  if ($('player').style.display !== 'block') $('home').style.display = 'block';
   CONFIG.EPISODES.forEach(function (e, i) {
     var c = s.coverage[i] || 0, done = c >= CONFIG.COMPLETE_PCT;
     html += '<button class="ep' + (done ? ' done' : '') + '" onclick="openEp(' + e.ep + ')">' +
