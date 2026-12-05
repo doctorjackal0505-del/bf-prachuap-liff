@@ -106,21 +106,22 @@
 /* =================== ตั้งค่า (แก้เฉพาะส่วนนี้) =================== */
 var CONFIG = {
   LIFF_ID: 'ใส่_LIFF_ID_ของหน้านี้',
-  GAS_URL: 'ใส่_URL_Web_App_ของ_VideoTracker',
-  POSTTEST_URL: 'ใส่_ลิงก์_LIFF_ของหน้า_posttest.html',
+  GAS_URL: 'https://script.google.com/macros/s/AKfycbwV2MJZd8Zj0f1I91EmLzbyN1dwweij33XQbJL2JXYWt3pnPyunu3Vxg726l-JrJiN-/exec',
+  POSTTEST_URL: 'https://liff.line.me/2011084111-MjM96fad',
   COMPLETE_PCT: 90,
-  // type: 'youtube' ใส่ id = รหัสวิดีโอ (ตัวอักษรหลัง v= ในลิงก์ YouTube)
-  // type: 'mp4'     ใส่ url = ลิงก์ไฟล์ .mp4 ที่เปิดดูตรงได้
+  // วิดีโอแต่ละตอน: วางไฟล์ ep1.mp4 ถึง ep9.mp4 ไว้ใน repo เดียวกับไฟล์นี้ (ไม่ต้องแก้ส่วนนี้)
+  // แก้คลิปตอนไหน แค่อัปไฟล์ใหม่ทับชื่อเดิม เช่น ep3.mp4
+  // (ถ้าจะใช้ YouTube แทนบางตอน: type: 'youtube', id: 'รหัสวิดีโอ')
   EPISODES: [
-    { ep: 1, title: 'มหัศจรรย์นมแม่ ยาที่แม่ผลิตเพื่อลูกคนเดียว', type: 'youtube', id: 'YOUTUBE_ID_EP1' },
-    { ep: 2, title: 'เปิดโรงงานผลิตน้ำนมในเวลาทอง (การบีบเก็บน้ำนม)', type: 'youtube', id: 'YOUTUBE_ID_EP2' },
-    { ep: 3, title: 'การจัดการและเก็บรักษาน้ำนมแม่', type: 'youtube', id: 'YOUTUBE_ID_EP3' },
-    { ep: 4, title: 'การป้ายปากด้วยน้ำนมแม่ (OIT)', type: 'youtube', id: 'YOUTUBE_ID_EP4' },
-    { ep: 5, title: 'อ้อมกอดบำบัด (KMC)', type: 'youtube', id: 'YOUTUBE_ID_EP5' },
-    { ep: 6, title: 'การฝึกดูดแบบไม่ใช้น้ำนม (NNS)', type: 'youtube', id: 'YOUTUBE_ID_EP6' },
-    { ep: 7, title: 'การเปลี่ยนผ่านสู่เต้าแม่', type: 'youtube', id: 'YOUTUBE_ID_EP7' },
-    { ep: 8, title: 'การชั่งน้ำหนักทดสอบปริมาณน้ำนม (Test Weight)', type: 'youtube', id: 'YOUTUBE_ID_EP8' },
-    { ep: 9, title: 'การเตรียมตัวกลับบ้านและการดูแลต่อเนื่อง', type: 'youtube', id: 'YOUTUBE_ID_EP9' }
+    { ep: 1, title: 'มหัศจรรย์นมแม่ ยาที่แม่ผลิตเพื่อลูกคนเดียว', type: 'mp4', url: 'ep1.mp4' },
+    { ep: 2, title: 'เปิดโรงงานผลิตน้ำนมในเวลาทอง (การบีบเก็บน้ำนม)', type: 'mp4', url: 'ep2.mp4' },
+    { ep: 3, title: 'การจัดการและเก็บรักษาน้ำนมแม่', type: 'mp4', url: 'ep3.mp4' },
+    { ep: 4, title: 'การป้ายปากด้วยน้ำนมแม่ (OIT)', type: 'mp4', url: 'ep4.mp4' },
+    { ep: 5, title: 'อ้อมกอดบำบัด (KMC)', type: 'mp4', url: 'ep5.mp4' },
+    { ep: 6, title: 'การฝึกดูดแบบไม่ใช้น้ำนม (NNS)', type: 'mp4', url: 'ep6.mp4' },
+    { ep: 7, title: 'การเปลี่ยนผ่านสู่เต้าแม่', type: 'mp4', url: 'ep7.mp4' },
+    { ep: 8, title: 'การชั่งน้ำหนักทดสอบปริมาณน้ำนม (Test Weight)', type: 'mp4', url: 'ep8.mp4' },
+    { ep: 9, title: 'การเตรียมตัวกลับบ้านและการดูแลต่อเนื่อง', type: 'mp4', url: 'ep9.mp4' }
   ]
 };
 /* ================================================================ */
@@ -243,7 +244,9 @@ function openEp(ep, mode) {
   if (S.mode === 'review') $('pnote').textContent = 'โหมดทบทวน · ดูให้จบอีกครั้งเพื่อทำแบบทดสอบซ้ำเฉพาะข้อที่ผิด';
   if (e.type === 'mp4') {
     var v = document.createElement('video');
-    v.src = e.url; v.controls = true; v.setAttribute('playsinline', ''); v.preload = 'metadata';
+    v.src = e.url; v.controls = true; v.setAttribute('playsinline', ''); v.setAttribute('controlsList', 'nodownload');
+    v.preload = 'metadata';
+    v.addEventListener('error', function () { showAlert('เปิดวิดีโอตอนนี้ไม่ได้ ลองปิดแล้วเปิดใหม่ หรือแจ้งพยาบาลค่ะ'); });
     $('frame').appendChild(v);
     S.player = { time: function () { return v.currentTime; }, dur: function () { return v.duration || 0; },
                  playing: function () { return !v.paused && !v.ended; }, destroy: function () { v.pause(); } };
