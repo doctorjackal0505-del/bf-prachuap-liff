@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>พัฒนาการของน้อง | BF Prachuap Model</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<style>
+  :root { --pink:#E86A92; --pink-d:#B8336A; --pink-l:#FDE8EF; --blue:#9ECDEE; --blue-l:#EAF3FC;
+          --green:#9FDDB9; --green-d:#2F8F5B; --text:#4B4258; --muted:#8A8296; --line:#7A4E3A; --cream:#FFF8EC; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Mali,'Sarabun',sans-serif; color:var(--text);
+         background:linear-gradient(180deg,#FFF8EC 0%,#FCE6CB 60%,#FDE8EF 100%); min-height:100vh; }
+  .wrap { max-width:480px; margin:0 auto; padding:18px 16px 40px; }
+  h1 { font-size:22px; color:var(--pink-d); margin:4px 0 2px; line-height:1.35; }
+  .sub { color:var(--muted); font-size:14px; }
+  .card { background:#fff; border-radius:22px; box-shadow:0 6px 18px rgba(184,51,106,.10); padding:16px; margin-top:14px; }
+  .chart { width:100%; display:block; border-radius:16px; background:var(--cream); }
+  .status { font-size:18px; font-weight:700; color:var(--pink-d); margin:4px 0 4px; line-height:1.4; }
+  .status.calm { color:var(--text); }
+  .note { background:var(--blue-l); border-radius:14px; padding:10px 12px; font-size:14px; margin-top:10px; line-height:1.5; }
+  .legend { display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--muted); margin-top:8px; }
+  .legend i { display:inline-block; width:16px; height:8px; border-radius:4px; margin-right:5px; vertical-align:middle; }
+  .grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-top:12px; }
+  .tile { background:var(--pink-l); border-radius:16px; padding:10px 12px; }
+  .tile.b { background:var(--blue-l); }
+  .tile .k { font-size:12px; color:var(--muted); }
+  .tile .v { font-size:22px; font-weight:700; color:var(--pink-d); }
+  .tile.b .v { color:#3C7BB0; }
+  .tile .v small { font-size:13px; font-weight:500; color:var(--text); }
+  .tl { margin-top:6px; }
+  .row { display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px dashed #F0E2E8; }
+  .row:last-child { border-bottom:0; }
+  .dot { width:34px; height:34px; border-radius:50%; background:var(--pink-l); border:2px solid var(--pink); display:grid; place-items:center; font-size:12px; font-weight:700; color:var(--pink-d); flex:0 0 auto; }
+  .dot.todo { background:#fff; border-color:#E9E4EE; color:#C9C1D2; }
+  .row .t { flex:1; font-size:14px; }
+  .row .t b { display:block; font-size:15px; }
+  .row .g { font-size:13px; color:var(--green-d); font-weight:600; white-space:nowrap; }
+  .btn { display:block; width:100%; border:0; border-radius:16px; min-height:52px; font-family:inherit; font-size:17px; font-weight:600;
+         color:#fff; background:linear-gradient(90deg,var(--pink),#F08BAA); margin-top:12px; cursor:pointer; text-decoration:none; text-align:center; line-height:52px; }
+  .btn.ghost { background:#fff; color:var(--pink-d); border:2px solid var(--pink); line-height:48px; }
+  .center { text-align:center; padding:60px 10px; color:var(--muted); }
+  .center .big { font-size:46px; }
+  .foot { text-align:center; font-size:11px; color:var(--muted); margin-top:16px; }
+  @media (prefers-reduced-motion: reduce) { .anim-off { display:none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="loading" class="center"><div class="big">🍼</div>กำลังเปิดสมุดพัฒนาการของน้อง…</div>
+  <div id="msg" class="center" style="display:none"></div>
+  <div id="main" style="display:none">
+    <h1 id="title">พัฒนาการของน้อง</h1>
+    <div class="sub" id="sub"></div>
+
+    <div class="card">
+      <div class="status" id="status"></div>
+      <svg id="chart" class="chart" viewBox="0 0 360 270" role="img" aria-label="กราฟน้ำหนักของน้องเทียบช่วงเกณฑ์ WHO"></svg>
+      <div class="legend"><span><i style="background:#CFEFD9"></i>ช่วงน้ำหนักตามเกณฑ์ WHO</span><span><i style="background:#EE7D9E"></i>น้ำหนักของน้อง</span></div>
+      <div class="note" id="note" style="display:none"></div>
+      <div class="grid">
+        <div class="tile"><div class="k">น้ำหนักล่าสุด</div><div class="v" id="wNow">-</div></div>
+        <div class="tile b"><div class="k">ส่วนสูงล่าสุด</div><div class="v" id="lNow">-</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:700">เส้นทางการเติบโตของน้อง</div>
+      <div class="tl" id="timeline"></div>
+    </div>
+
+    <a class="btn" id="btnRecord" href="#">บันทึกน้ำหนักครั้งใหม่</a>
+    <a class="btn ghost" id="btnCert" href="#">รับเกียรติบัตรคุณแม่นมแม่</a>
+    <div class="foot">BF Prachuap Model · แคปหน้าจอไปอวดครอบครัวได้เลยค่ะ 💗</div>
+  </div>
+</div>
+
+<script>
+/* ===================== ตั้งค่า (แก้เฉพาะส่วนนี้) ===================== */
+const CONFIG = {
+  LIFF_ID: 'ใส่_LIFF_ID_ของหน้านี้',
+  GAS_WEBAPP_URL: 'https://script.google.com/macros/s/AKfycbzKd8_TFqplhKBblC_T7AawhNy2Pr3p9VePEvqBUtc-_aZtynG0j5A47ymH0P4p-bih/exec',
+  GROWTH_FORM_URL: 'https://liff.line.me/2011084111-Og6xqa1B',   // หน้าบันทึกน้ำหนัก + เกียรติบัตร (growth.html)
+  MONTHS: [1, 2, 4, 6]
+};
+/* =================================================================== */
+
+// WHO น้ำหนักตามอายุ 0–24 เดือน (กก.) -2SD / +2SD (ชุดเดียวกับ growth.html)
+const WHO = {
+  'ชาย': { lo:[2.5,3.4,4.3,5.0,5.6,6.0,6.4,6.7,6.9,7.1,7.4,7.6,7.7,7.9,8.1,8.3,8.4,8.6,8.8,8.9,9.1,9.2,9.4,9.5,9.7],
+           hi:[4.4,5.8,7.1,8.0,8.7,9.3,9.8,10.3,10.7,11.0,11.4,11.7,12.0,12.3,12.6,12.8,13.1,13.4,13.7,13.9,14.2,14.5,14.7,15.0,15.3] },
+  'หญิง': { lo:[2.4,3.2,3.9,4.5,5.0,5.4,5.7,6.0,6.3,6.5,6.7,6.9,7.0,7.2,7.4,7.6,7.7,7.9,8.1,8.2,8.4,8.6,8.7,8.9,9.0],
+            hi:[4.2,5.5,6.6,7.5,8.2,8.8,9.3,9.8,10.2,10.5,10.9,11.2,11.5,11.8,12.1,12.4,12.6,12.9,13.2,13.5,13.7,14.0,14.3,14.6,14.8] }
+};
+const POSE = [`<path d="M16 -44 L14 -2" stroke="#7A4E3A" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M16 -44 L14 -2" stroke="#F9D2BF" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" fill="none"/><ellipse cx="16" cy="0" rx="10" ry="6.5" fill="#F9D2BF" stroke="#7A4E3A" stroke-width="3.5"/><path d="M-24 -30 L-29 -2 L-59 -6" stroke="#7A4E3A" stroke-width="23" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M-24 -30 L-29 -2 L-59 -6" stroke="#F9D2BF" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" fill="none"/><ellipse cx="-65" cy="-12" rx="7" ry="10" transform="rotate(30 -65 -12)" fill="#F9D2BF" stroke="#7A4E3A" stroke-width="3.5"/><g transform="rotate(-10 -5 -40)"><ellipse cx="-5" cy="-40" rx="52" ry="31" fill="#BFE1F6" stroke="#7A4E3A" stroke-width="4"/><circle cx="-30" cy="-48" r="2.8" fill="#fff"/><circle cx="-12" cy="-58" r="2.8" fill="#fff"/><circle cx="8" cy="-52" r="2.8" fill="#fff"/><circle cx="-20" cy="-34" r="2.8" fill="#fff"/><circle cx="0" cy="-36" r="2.8" fill="#fff"/><circle cx="22" cy="-42" r="2.8" fill="#fff"/><circle cx="-40" cy="-36" r="2.8" fill="#fff"/><circle cx="26" cy="-58" r="2.8" fill="#fff"/><circle cx="-4" cy="-24" r="2.8" fill="#fff"/></g><path d="M-34 -28 L-23 0 L-55 -4" stroke="#7A4E3A" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M-34 -28 L-23 0 L-55 -4" stroke="#FFE2D0" stroke-width="19" stroke-linecap="round" stroke-linejoin="round" fill="none"/><ellipse cx="-63" cy="-11" rx="8" ry="11.5" transform="rotate(30 -63 -11)" fill="#FFE2D0" stroke="#7A4E3A" stroke-width="4"/><path d="M-69 -18 l3 -3 M-65 -21 l3 -2" stroke="#7A4E3A" stroke-width="2.5" stroke-linecap="round"/><path d="M-19 -10 q6 4 2 10" fill="none" stroke="#FFD3BE" stroke-width="3" stroke-linecap="round"/><path d="M30 -46 L46 -2" stroke="#7A4E3A" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M30 -46 L46 -2" stroke="#FFE2D0" stroke-width="17" stroke-linecap="round" stroke-linejoin="round" fill="none"/><ellipse cx="50" cy="0" rx="12" ry="7.5" fill="#FFE2D0" stroke="#7A4E3A" stroke-width="4"/><circle cx="60" cy="-84" r="43" fill="#FFE2D0" stroke="#7A4E3A" stroke-width="4"/><ellipse cx="30" cy="-80" rx="8.5" ry="11" fill="#FFD3BE" stroke="#7A4E3A" stroke-width="3.5"/><path d="M30 -110 q8 -22 34 -20 q20 2 28 18 q-14 -8 -26 -6 q2 -6 -4 -8 q-2 8 -12 10 q-10 2 -20 6z" fill="#B98563" stroke="#7A4E3A" stroke-width="3.5" stroke-linejoin="round"/><path d="M52 -90 q7 -8 14 0 M76 -88 q7 -8 14 0" fill="none" stroke="#7A4E3A" stroke-width="4" stroke-linecap="round"/><ellipse cx="50" cy="-70" rx="11" ry="6.5" fill="#FF9FB3" opacity=".75"/><ellipse cx="92" cy="-68" rx="8" ry="5.5" fill="#FF9FB3" opacity=".75"/><path d="M64 -74 q10 14 20 0 z" fill="#F07D93" stroke="#7A4E3A" stroke-width="3.2" stroke-linejoin="round"/><path d="M69 -69 q5 4 10 0" fill="none" stroke="#FFB3C2" stroke-width="2.5" stroke-linecap="round"/><circle cx="82" cy="-80" r="0" />`, `<path d="M16 -44 L30 -2" stroke="#7A4E3A" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M16 -44 L30 -2" stroke="#F9D2BF" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" fill="none"/><ellipse cx="32" cy="0" rx="10" ry="6.5" fill="#F9D2BF" stroke="#7A4E3A" stroke-width="3.5"/><path d="M-24 -30 L-15 -2 L-45 -6" stroke="#7A4E3A" stroke-width="23" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M-24 -30 L-15 -2 L-45 -6" stroke="#F9D2BF" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" fill="none"/><ellipse cx="-51" cy="-12" rx="7" ry="10" transform="rotate(30 -51 -12)" fill="#F9D2BF" stroke="#7A4E3A" stroke-width="3.5"/><g transform="rotate(-10 -5 -40)"><ellipse cx="-5" cy="-40" rx="52" ry="31" fill="#BFE1F6" stroke="#7A4E3A" stroke-width="4"/><circle cx="-30" cy="-48" r="2.8" fill="#fff"/><circle cx="-12" cy="-58" r="2.8" fill="#fff"/><circle cx="8" cy="-52" r="2.8" fill="#fff"/><circle cx="-20" cy="-34" r="2.8" fill="#fff"/><circle cx="0" cy="-36" r="2.8" fill="#fff"/><circle cx="22" cy="-42" r="2.8" fill="#fff"/><circle cx="-40" cy="-36" r="2.8" fill="#fff"/><circle cx="26" cy="-58" r="2.8" fill="#fff"/><circle cx="-4" cy="-24" r="2.8" fill="#fff"/></g><path d="M-34 -28 L-37 0 L-69 -4" stroke="#7A4E3A" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M-34 -28 L-37 0 L-69 -4" stroke="#FFE2D0" stroke-width="19" stroke-linecap="round" stroke-linejoin="round" fill="none"/><ellipse cx="-77" cy="-11" rx="8" ry="11.5" transform="rotate(30 -77 -11)" fill="#FFE2D0" stroke="#7A4E3A" stroke-width="4"/><path d="M-83 -18 l3 -3 M-79 -21 l3 -2" stroke="#7A4E3A" stroke-width="2.5" stroke-linecap="round"/><path d="M-33 -10 q6 4 2 10" fill="none" stroke="#FFD3BE" stroke-width="3" stroke-linecap="round"/><path d="M30 -46 L30 -2" stroke="#7A4E3A" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M30 -46 L30 -2" stroke="#FFE2D0" stroke-width="17" stroke-linecap="round" stroke-linejoin="round" fill="none"/><ellipse cx="34" cy="0" rx="12" ry="7.5" fill="#FFE2D0" stroke="#7A4E3A" stroke-width="4"/><circle cx="60" cy="-84" r="43" fill="#FFE2D0" stroke="#7A4E3A" stroke-width="4"/><ellipse cx="30" cy="-80" rx="8.5" ry="11" fill="#FFD3BE" stroke="#7A4E3A" stroke-width="3.5"/><path d="M30 -110 q8 -22 34 -20 q20 2 28 18 q-14 -8 -26 -6 q2 -6 -4 -8 q-2 8 -12 10 q-10 2 -20 6z" fill="#B98563" stroke="#7A4E3A" stroke-width="3.5" stroke-linejoin="round"/><path d="M52 -90 q7 -8 14 0 M76 -88 q7 -8 14 0" fill="none" stroke="#7A4E3A" stroke-width="4" stroke-linecap="round"/><ellipse cx="50" cy="-70" rx="11" ry="6.5" fill="#FF9FB3" opacity=".75"/><ellipse cx="92" cy="-68" rx="8" ry="5.5" fill="#FF9FB3" opacity=".75"/><path d="M64 -74 q10 14 20 0 z" fill="#F07D93" stroke="#7A4E3A" stroke-width="3.2" stroke-linejoin="round"/><path d="M69 -69 q5 4 10 0" fill="none" stroke="#FFB3C2" stroke-width="2.5" stroke-linecap="round"/><circle cx="82" cy="-80" r="0" />`];
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+
+function show(id) { ['loading','msg','main'].forEach(x => $(x).style.display = x === id ? 'block' : 'none'); }
+function msg(icon, title, text) {
+  $('msg').innerHTML = `<div class="big">${icon}</div><div style="font-size:18px;color:#B8336A;font-weight:700;margin:8px 0">${title}</div>${text}` +
+    (CONFIG.GROWTH_FORM_URL ? `<a class="btn" href="${CONFIG.GROWTH_FORM_URL}">ไปหน้าบันทึกการเติบโต</a>` : '');
+  show('msg');
+}
+const kg = v => (Math.round(v * 10) / 10).toFixed(1);
+function gaWeeks(ga) {
+  const n = String(ga || '').match(/\d+(\.\d+)?/g); if (!n) return null;
+  const a = n.map(Number).filter(x => x >= 22 && x <= 44).slice(0, 2); if (!a.length) return null;
+  return a[0] >= 37 ? 40 : a.reduce((s, x) => s + x, 0) / a.length;
+}
+function whoAt(ref, key, age) {
+  age = Math.max(0, Math.min(24, age)); const i = Math.floor(age), j = Math.min(24, i + 1), f = age - i;
+  return ref[key][i] + (ref[key][j] - ref[key][i]) * f;
+}
+
+async function start() {
+  const q = new URLSearchParams(location.search);
+  if (q.get('demo') === '1') return render(DEMO);
+  try {
+    await liff.init({ liffId: CONFIG.LIFF_ID });
+    if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
+    const prof = await liff.getProfile();
+    const url = CONFIG.GAS_WEBAPP_URL + '?' + new URLSearchParams({ action: 'getGrowthProfile', userId: prof.userId });
+    const res = await (await fetch(url, { redirect: 'follow' })).json();
+    if (!res.ok) throw new Error(res.error || 'โหลดข้อมูลไม่สำเร็จ');
+    if (res.status === 'pending') return msg('⏳', 'กำลังเตรียมข้อมูลของน้องอยู่ค่ะ', 'ทีมพยาบาลกำลังจับคู่รหัสของคุณแม่ ลองเข้ามาใหม่ภายหลังนะคะ');
+    if (res.status === 'not_joined' || res.status === 'not_registered') return msg('🤍', 'ขอบคุณที่แวะมานะคะ', 'หน้านี้สำหรับคุณแม่ที่เข้าร่วมโครงการ ทักแชทสอบถามพยาบาลได้เลยค่ะ');
+    render(res);
+  } catch (e) {
+    msg('📶', 'เปิดไม่สำเร็จ', 'ลองปิดแล้วเปิดใหม่อีกครั้งนะคะ<br><small>' + String(e && e.message || e) + '</small>');
+  }
+}
+
+function render(res) {
+  const baby = res.baby || {}, hist = res.history || [];
+  const name = (baby.displayName || '').trim() || 'น้อง';
+  const sexKey = String(baby.sex || '').indexOf('หญิง') >= 0 ? 'หญิง' : 'ชาย';
+  const ref = WHO[sexKey];
+  const byAge = new Map();
+  hist.forEach(h => { if (h.ageMonths != null && h.weight != null) byAge.set(Number(h.ageMonths), h); });
+  const ages = [...byAge.keys()].sort((a, b) => a - b);
+  $('title').textContent = '🌱 พัฒนาการของ' + name;
+  $('btnRecord').href = $('btnCert').href = CONFIG.GROWTH_FORM_URL || '#';
+  show('main');
+  if (!ages.length && !baby.birthWeight) {
+    $('sub').textContent = 'ยังไม่มีบันทึกน้ำหนัก';
+    $('status').textContent = 'มาเริ่มบันทึกการเติบโตของ' + name + 'กันนะคะ 💗';
+    drawChart(ref, [], null);
+    renderTimeline(baby, byAge, null);
+    return;
+  }
+  const gaW = gaWeeks(baby.ga), preterm = gaW && gaW < 37, shift = preterm ? (40 - gaW) / 4.345 : 0;
+  // จุดของน้อง (แกน X = อายุแก้ไขสำหรับคลอดก่อนกำหนด)
+  const pts = [];
+  if (baby.birthWeight && !preterm) pts.push({ x: 0, y: Number(baby.birthWeight), label: 'แรกเกิด' });
+  ages.forEach(a => { const x = a - shift; if (x >= 0) pts.push({ x, y: Number(byAge.get(a).weight), label: a + ' เดือน' }); });
+  const lastAge = ages.length ? ages[ages.length - 1] : 0;
+  const last = ages.length ? byAge.get(lastAge) : { weight: baby.birthWeight, length: baby.birthLength };
+  const prevW = ages.length > 1 ? byAge.get(ages[ages.length - 2]).weight : baby.birthWeight;
+  const gain = ages.length && prevW ? Math.round((last.weight - prevW) * 1000) : null;
+
+  // โซนเทียบเกณฑ์
+  let zone = 'none';
+  if (ages.length) {
+    const xa = lastAge - shift, lo = whoAt(ref, 'lo', xa), hi = whoAt(ref, 'hi', xa);
+    zone = last.weight < lo ? 'below' : (last.weight > hi ? 'above' : 'in');
+  }
+  $('sub').textContent = ages.length ? 'อายุ ' + lastAge + ' เดือน' + (preterm ? ' · แสดงตามอายุแก้ไข เพราะน้องคลอดก่อนกำหนด' : '') : 'แรกเกิด';
+  const st = $('status'), note = $('note');
+  if (zone === 'in') st.textContent = '🎉 ' + name + 'เติบโตตามเกณฑ์แล้ว!';
+  else if (zone === 'above') { st.textContent = name + 'ตัวโตแข็งแรงมากค่ะ'; note.textContent = 'น้ำหนักมากกว่าช่วงเกณฑ์เล็กน้อย ทักปรึกษาพยาบาลเรื่องการให้นมได้นะคะ'; }
+  else if (zone === 'below') {
+    st.className = 'status calm';
+    if (gain != null && gain > 0) { st.textContent = name + 'โตขึ้นทุกวันเลยค่ะ 💗'; note.textContent = 'น้องตัวน้อยต้องใช้เวลาไล่ตามเกณฑ์ ทีมพยาบาลยินดีดูกราฟไปด้วยกันนะคะ'; }
+    else { st.textContent = 'เป็นกำลังใจให้' + name + 'นะคะ 💗'; note.textContent = 'ทักปรึกษาพยาบาลได้เลยนะคะ ทีมเราพร้อมช่วยดูแลน้องค่ะ'; }
+  } else st.textContent = 'สมุดพัฒนาการของ' + name + ' 💗';
+  if (note.textContent) note.style.display = 'block';
+
+  $('wNow').innerHTML = last.weight ? kg(last.weight) + ' <small>กก.</small>' : '-';
+  $('lNow').innerHTML = last.length ? Math.round(last.length) + ' <small>ซม.</small>' : '-';
+  drawChart(ref, pts, zone);
+  renderTimeline(baby, byAge, lastAge);
+}
+
+function renderTimeline(baby, byAge, lastAge) {
+  const rows = [];
+  const fmtGain = g => g == null ? '' : (g > 0 ? '+' + (g >= 1000 ? (Math.round(g / 100) / 10) + ' กก.' : g + ' ก.') : '');
+  let prev = baby.birthWeight || null;
+  rows.push(row('🍼', 'แรกเกิด', baby.birthWeight ? kg(baby.birthWeight) + ' กก.' + (baby.birthLength ? ' · ' + Math.round(baby.birthLength) + ' ซม.' : '') : 'ไม่มีข้อมูล', '', !baby.birthWeight));
+  const all = [...new Set(CONFIG.MONTHS.concat([...byAge.keys()]))].sort((a, b) => a - b);
+  all.forEach(m => {
+    const h = byAge.get(m);
+    if (h) {
+      const g = prev ? Math.round((h.weight - prev) * 1000) : null; prev = h.weight;
+      rows.push(row(m, 'อายุ ' + m + ' เดือน', kg(h.weight) + ' กก.' + (h.length ? ' · ' + Math.round(h.length) + ' ซม.' : ''), fmtGain(g), false));
+    } else if (lastAge == null || m > lastAge) {
+      rows.push(row(m, 'อายุ ' + m + ' เดือน', 'รอบันทึก', '', true));
+    }
+  });
+  $('timeline').innerHTML = rows.join('');
+  function row(dot, t, v, g, todo) {
+    return `<div class="row"><div class="dot${todo ? ' todo' : ''}">${dot}</div><div class="t"><b>${t}</b>${v}</div><div class="g">${g}</div></div>`;
+  }
+}
+
+/* ---------------- กราฟ + น้องคลานไต่กราฟ ---------------- */
+function drawChart(ref, pts, zone) {
+  const svg = $('chart'); svg.innerHTML = '';
+  const W = 360, H = 270, L = 34, R = 14, T = 22, B = 34;
+  const xMax = Math.max(6, Math.ceil((pts.length ? pts[pts.length - 1].x : 0) + 0.5));
+  const yMin = Math.max(0, Math.floor(Math.min(ref.lo[0], ...pts.map(p => p.y)) - 0.5));
+  const yMax = Math.ceil(Math.max(whoAt(ref, 'hi', xMax), ...pts.map(p => p.y)) + 0.5);
+  const X = x => L + (W - L - R) * x / xMax, Y = y => H - B - (H - T - B) * (y - yMin) / (yMax - yMin);
+  const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); (parent || svg).appendChild(e); return e; };
+  // พื้นหลังตกแต่ง
+  [[60,40,'#FFD36E'],[300,30,'#BFE1F6'],[200,26,'#FFB7C8'],[330,120,'#CDEBC0']].forEach(([x,y,c],i) => {
+    const d = el('circle', { cx:x, cy:y, r:4, fill:c, class:'anim-off' });
+    d.animate([{ transform:'translateY(0)' }, { transform:'translateY(-6px)' }], { duration:1600 + i * 300, iterations:Infinity, direction:'alternate', easing:'ease-in-out' });
+  });
+  // เส้นตาราง + แกน
+  for (let y = Math.ceil(yMin); y <= yMax; y += (yMax - yMin > 8 ? 2 : 1)) {
+    el('line', { x1:L, x2:W - R, y1:Y(y), y2:Y(y), stroke:'#7A4E3A', 'stroke-opacity':.12, 'stroke-dasharray':'2 6' });
+    const t = el('text', { x:L - 6, y:Y(y) + 4, 'text-anchor':'end', 'font-size':10, fill:'#8A8296' }); t.textContent = y;
+  }
+  for (let m = 0; m <= xMax; m += (xMax > 8 ? 2 : 1)) {
+    const t = el('text', { x:X(m), y:H - B + 16, 'text-anchor':'middle', 'font-size':10, fill:'#8A8296' }); t.textContent = m;
+  }
+  const tx = el('text', { x:W - R, y:H - 4, 'text-anchor':'end', 'font-size':10, fill:'#8A8296' }); tx.textContent = 'อายุ (เดือน)';
+  const ty = el('text', { x:4, y:12, 'font-size':10, fill:'#8A8296' }); ty.textContent = 'กก.';
+  el('path', { d:`M${L} ${T - 6} V${H - B} H${W - R}`, fill:'none', stroke:'#7A4E3A', 'stroke-opacity':.5, 'stroke-width':2, 'stroke-linecap':'round' });
+  // แถบเกณฑ์ WHO
+  let up = '', down = '';
+  for (let i = 0; i <= 40; i++) { const x = xMax * i / 40; up += (i ? 'L' : 'M') + X(x) + ' ' + Y(whoAt(ref, 'hi', x)) + ' '; }
+  for (let i = 40; i >= 0; i--) { const x = xMax * i / 40; down += 'L' + X(x) + ' ' + Y(whoAt(ref, 'lo', x)) + ' '; }
+  el('path', { d:up + down + 'Z', fill:'#CFEFD9', opacity:.9 });
+  if (!pts.length) return;
+  // เส้นของน้อง (โค้งนุ่มผ่านทุกจุด)
+  const P = pts.map(p => [X(p.x), Y(p.y)]);
+  const path = el('path', { d:smooth(P), fill:'none', stroke:'#EE7D9E', 'stroke-width':4, 'stroke-linecap':'round', 'stroke-linejoin':'round' });
+  const len = path.getTotalLength();
+  path.style.strokeDasharray = len; path.style.strokeDashoffset = len;
+  // หัวใจตามจุด
+  const hearts = P.map(([x, y]) => {
+    const g = el('path', { d:'M0 6 C-2 -2 -12 -4 -12 4 C-12 10 -4 14 0 18 C4 14 12 10 12 4 C12 -4 2 -2 0 6Z',
+      transform:`translate(${x} ${y - 9}) scale(.6)`, fill:'#fff', stroke:'#7A4E3A', 'stroke-width':3 });
+    return { g, at:0 };
+  });
+  // ตำแหน่งตามความยาวเส้นของแต่ละจุด
+  hearts.forEach((h, i) => { h.at = i === 0 ? 0 : nearestLen(path, P[i], len); });
+  // น้อง
+  const baby = el('g', {});
+  const poses = POSE.map((s, i) => { const g = el('g', { style: i ? 'display:none' : '' }, baby); g.innerHTML = s; return g; });
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const D = reduce ? 1 : 2600 + 500 * Math.min(4, pts.length);
+  const t0 = performance.now();
+  function place(dist, k) {
+    const p = path.getPointAtLength(dist), p2 = path.getPointAtLength(Math.min(len, dist + 2));
+    let ang = Math.atan2(p2.y - p.y, p2.x - p.x) * 180 / Math.PI; ang = Math.max(-35, Math.min(0, ang)) * .85;
+    const bob = (k % 2) ? -1.5 : 0;
+    baby.setAttribute('transform', `translate(${p.x} ${p.y - 2 + bob}) rotate(${ang}) scale(.42)`);
+    poses[0].style.display = k % 2 ? 'none' : ''; poses[1].style.display = k % 2 ? '' : 'none';
+  }
+  function frame(now) {
+    const t = Math.min(1, (now - t0) / D), e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    const dist = len * e;
+    path.style.strokeDashoffset = len - dist;
+    hearts.forEach(h => { if (dist >= h.at - 1) h.g.setAttribute('fill', '#EE7D9E'); });
+    place(dist, Math.floor((now - t0) / 140));
+    if (t < 1) requestAnimationFrame(frame); else celebrate();
+  }
+  function celebrate() {
+    place(len, 0);
+    if (zone !== 'in' && zone !== 'above') return;
+    const p = path.getPointAtLength(len);
+    ['#FFD36E', '#FFB7C8', '#BFE1F6', '#FFD36E', '#CDEBC0', '#FFB7C8'].forEach((c, i) => {
+      const a = i * Math.PI / 3, s = el('text', { x:p.x + 14, y:p.y - 34, 'font-size':14, 'text-anchor':'middle', class:'anim-off' });
+      s.textContent = '★'; s.setAttribute('fill', c);
+      s.animate([{ transform:'translate(0,0) scale(.3)', opacity:0 }, { transform:`translate(${Math.cos(a) * 34}px,${Math.sin(a) * 24}px) scale(1)`, opacity:1 }, { transform:`translate(${Math.cos(a) * 44}px,${Math.sin(a) * 30}px) scale(.6)`, opacity:0 }],
+        { duration:1400, delay:i * 60, iterations:2, easing:'ease-out' });
+    });
+  }
+  requestAnimationFrame(frame);
+}
+function smooth(P) {
+  if (P.length < 2) return `M${P[0][0]} ${P[0][1]} l0.1 0`;
+  let d = `M${P[0][0]} ${P[0][1]}`;
+  for (let i = 0; i < P.length - 1; i++) {
+    const p0 = P[i - 1] || P[i], p1 = P[i], p2 = P[i + 1], p3 = P[i + 2] || p2;
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += ` C${c1[0]} ${c1[1]} ${c2[0]} ${c2[1]} ${p2[0]} ${p2[1]}`;
+  }
+  return d;
+}
+function nearestLen(path, [x, y], len) {
+  let best = 0, bd = Infinity;
+  for (let s = 0; s <= len; s += 2) { const p = path.getPointAtLength(s), d = (p.x - x) ** 2 + (p.y - y) ** 2; if (d < bd) { bd = d; best = s; } }
+  return best;
+}
+
+// ข้อมูลตัวอย่าง: เปิด mybaby.html?demo=1 ในเบราว์เซอร์เพื่อดูหน้าตา (ไม่ต้องผ่าน LINE)
+const DEMO = { ok:true, status:'ok', baby:{ displayName:'น้องข้าวหอม', sex:'หญิง', ga:'38 สัปดาห์', birthWeight:3.0, birthLength:49 },
+  history:[{ ageMonths:1, weight:3.9, length:53 }, { ageMonths:2, weight:4.9, length:57 }, { ageMonths:4, weight:6.3, length:62 }] };
+
+start();
+</script>
+</body>
+</html>
