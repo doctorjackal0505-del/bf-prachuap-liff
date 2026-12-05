@@ -163,6 +163,441 @@ function start() {
       return;
     }
     S.status = r.status; S.review = r.review || null;
+    if (r.pending) $('hello').textContent += ' · รอพยาบาลจับคู่รหัส ดูวิดีโอได้ตามปกติ ระบบบันทึกไว้ให้แล้วค่ะ';
+    var q = new URLSearchParams(location.search);
+    S.wantPosttest = q.get('go') === 'posttest';
+    renderHome();
+    var ep = Number(q.get('ep'));
+    if (q.get('review') === '1' && S.review && S.review.items && S.review.items.length) {
+      setTimeout(function () { $('review').scrollIntoView({ behavior: 'smooth' }); }, 300);
+    } else if (ep >= 1 && ep <= 9) openEp(ep);
+    else if (S.wantPosttest) {
+      if (canPosttest()) goPosttest();
+      else showAlert('คุณแม่ต้องดูวิดีโอให้ครบ 9 ตอนก่อนทำแบบทดสอบค่ะ เหลืออีก ' + (9 - S.status.completed) + ' ตอน');
+    }
+  }).catch(function (e) { fail(e && e.message ? e.message : String(e)); });
+}
+
+function fail(msg) { $('loading').style.display = 'block'; $('loading').textContent = 'เกิดข้อผิดพลาด: ' + msg + ' กรุณาปิดแล้วเปิดใหม่ หรือแจ้งพยาบาล'; }
+function showAlert(t) { var a = $('alert'); a.textContent = t; a.style.display = 'block'; }
+
+function canPosttest() { return S.status && (S.status.allComplete || S.status.unlocked); }
+
+function renderHome() {
+  var s = S.status, html = '';
+  if ($('player').style.display !== 'block') $('home').style.display = 'block';
+  CONFIG.EPISODES.forEach(function (e, i) {
+    var c = s.coverage[i] || 0, done = c >= CONFIG.COMPLETE_PCT;
+    html += '<button class="ep' + (done ? ' done' : '') + '" onclick="openEp(' + e.ep + ')">' +
+      '<span class="num">' + (done ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>' : e.ep) + '</span>' +
+      '<span class="t"><b>ตอนที่ ' + e.ep + ' ' + e.title + '</b>' +
+      '<span class="bar"><i style="width:' + c + '%"></i></span>' +
+      '<span class="s">' + (done ? 'ดูจบแล้ว' : (c > 0 ? 'ดูไปแล้ว ' + c + '%' : 'ยังไม่ได้ดู')) + '</span></span></button>';
+  });
+  $('list').innerHTML = html;
+  var n = s.completed;
+  $('ringText').textContent = n + '/9';
+  $('ringArc').setAttribute('stroke-dashoffset', String(201 - 201 * n / 9));
+  $('progTitle').textContent = 'ดูแล้ว ' + n + ' จาก 9 ตอน';
+  $('progSub').textContent = n >= 9 ? 'เก่งมากค่ะ พร้อมทำแบบทดสอบแล้ว' : 'ดูให้จบทุกตอน แล้วทำแบบทดสอบได้เลย';
+  $('footer').style.display = 'block';
+  var btn = $('ptBtn'), note = $('ptNote');
+  renderReview();
+  if (S.review) {
+    var nw = S.review.items ? S.review.items.length : 0;
+    btn.disabled = nw === 0;
+    btn.textContent = nw ? 'ทบทวนข้อที่ยังไม่แน่ใจ (' + nw + ' ข้อ)' : 'ทำแบบทดสอบแล้ว';
+    btn.onclick = function () { $('review').scrollIntoView({ behavior: 'smooth' }); };
+    var L = S.review.latest || { score: S.review.score, stillWrong: [] };
+    var left = L.stillWrong ? L.stillWrong.length : nw;
+    note.textContent = 'คะแนนล่าสุด ' + L.score + '/' + S.review.total + (nw === 0 ? ' · ถูกทุกข้อ เก่งมากค่ะ' :
+      (left === 0 ? ' · ทบทวนจนตอบถูกครบแล้ว เก่งมากค่ะ' : ' · ดูเฉลยและวิดีโอสั้น ๆ ได้เลยค่ะ'));
+    return;
+  }
+  btn.onclick = goPosttest;
+  if (canPosttest()) {
+    btn.disabled = false;
+    if (s.posttestScore !== null && s.posttestScore !== undefined) {
+      var pass = s.posttestScore >= s.passScore;
+      btn.textContent = pass ? 'ทำแบบทดสอบอีกครั้ง' : 'ทบทวนแล้วทำแบบทดสอบใหม่';
+      note.textContent = 'คะแนนล่าสุด ' + s.posttestScore + '/20 ' + (pass ? 'ผ่านแล้วค่ะ' : '(ผ่านที่ 16 คะแนน)');
+    } else { btn.textContent = 'ทำแบบทดสอบหลังเรียน'; note.textContent = s.allComplete ? 'ดูครบ 9 ตอนแล้ว' : 'พยาบาลเปิดให้ทำแบบทดสอบแล้ว'; }
+  } else {
+    btn.disabled = true; btn.textContent = 'ทำแบบทดสอบหลังเรียน';
+    note.textContent = 'ดูให้ครบอีก ' + (9 - n) + ' ตอน จึงทำแบบทดสอบได้';
+  }
+}
+
+function goPosttest() { if (canPosttest()) location.href = CONFIG.POSTTEST_URL; }
+
+/* ---------------------- player + tracking ---------------------- */
+function openEp(ep, mode) {
+  var e = CONFIG.EPISODES[ep - 1]; if (!e) return;
+  S.mode = mode === 'review' ? 'review' : 'first';
+  S.cur = e; S.lastT = null; S.sentMilestone = 0; S.lastSentCov = -1; S.watched = null;
+  $('home').style.display = 'none'; $('footer').style.display = 'none'; $('player').style.display = 'block';
+  $('ptitle').textContent = 'ตอนที่ ' + e.ep + ' ' + e.title;
+  var prev = curCov(ep);
+  setBar(prev);
+  $('pdone').style.display = prev >= CONFIG.COMPLETE_PCT ? 'inline-flex' : 'none';
+  $('nextBtn').style.display = prev >= CONFIG.COMPLETE_PCT && ep < 9 && S.mode !== 'review' ? 'block' : 'none';
+  $('frame').innerHTML = '';
+  api({ action: 'log', mode: S.mode, ep: ep, event: 'open', coverage: prev, watched: 0, duration: 0 }, true);
+  if (S.mode === 'review') $('pnote').textContent = 'โหมดทบทวน · ดูให้จบอีกครั้งเพื่อทำแบบทดสอบซ้ำเฉพาะข้อที่ผิด';
+  if (e.type === 'mp4') {
+    var v = document.createElement('video');
+    v.src = e.url; v.controls = true; v.setAttribute('playsinline', ''); v.setAttribute('controlsList', 'nodownload');
+    v.preload = 'metadata';
+    v.addEventListener('error', function () { showAlert('เปิดวิดีโอตอนนี้ไม่ได้ ลองปิดแล้วเปิดใหม่ หรือแจ้งพยาบาลค่ะ'); });
+    $('frame').appendChild(v);
+    S.player = { time: function () { return v.currentTime; }, dur: function () { return v.duration || 0; },
+                 playing: function () { return !v.paused && !v.ended; }, destroy: function () { v.pause(); } };
+    v.addEventListener('pause', function () { flush('pause'); });
+    v.addEventListener('ended', function () { tick(); flush('ended'); });
+  } else {
+    var div = document.createElement('div'); div.id = 'yt'; $('frame').appendChild(div);
+    loadYT(function () {
+      var yp = new YT.Player('yt', { videoId: e.id, playerVars: { playsinline: 1, rel: 0, modestbranding: 1 },
+        events: { onStateChange: function (ev) {
+          if (ev.data === YT.PlayerState.PAUSED) flush('pause');
+          if (ev.data === YT.PlayerState.ENDED) { tick(); flush('ended'); }
+        } } });
+      S.player = { time: function () { return yp.getCurrentTime ? yp.getCurrentTime() : 0; },
+                   dur: function () { return yp.getDuration ? yp.getDuration() : 0; },
+                   playing: function () { return yp.getPlayerState && yp.getPlayerState() === YT.PlayerState.PLAYING; },
+                   destroy: function () { try { yp.destroy(); } catch (x) {} } };
+    });
+  }
+  clearInterval(S.timer); S.timer = setInterval(tick, 1000);
+}
+
+var ytReady = false, ytQueue = [];
+function loadYT(cb) {
+  if (ytReady) return cb();
+  ytQueue.push(cb);
+  if (ytQueue.length > 1) return;
+  window.onYouTubeIframeAPIReady = function () { ytReady = true; ytQueue.forEach(function (f) { f(); }); ytQueue = []; };
+  var s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(s);
+}
+
+// นับเฉพาะวินาทีที่เล่นจริง (กรอข้ามไม่นับ) และจำไว้ในเครื่องเพื่อดูต่อได้
+function tick() {
+  var p = S.player; if (!p || !S.cur) return;
+  var d = p.dur(); if (!d || !isFinite(d)) return;
+  var n = Math.ceil(d);
+  if (!S.watched || S.watched.length !== n) {
+    S.watched = new Array(n).fill(0);
+    var saved = store(keyOf());
+    if (saved && saved.length === n) for (var k = 0; k < n; k++) S.watched[k] = saved.charCodeAt(k) === 49 ? 1 : 0;
+  }
+  var t = p.time();
+  if (p.playing() && S.lastT !== null && t > S.lastT && t - S.lastT <= 2.5) {
+    for (var s = Math.floor(S.lastT); s <= Math.min(n - 1, Math.floor(t)); s++) S.watched[s] = 1;
+  }
+  S.lastT = t;
+  var sum = 0; for (var i = 0; i < n; i++) sum += S.watched[i];
+  var cov = Math.round(100 * sum / n);
+  var best = Math.max(cov, curCov(S.cur.ep));
+  setBar(best);
+  var marks = [25, 50, 75, CONFIG.COMPLETE_PCT];
+  for (var m = 0; m < marks.length; m++) {
+    if (cov >= marks[m] && S.sentMilestone < marks[m]) {
+      S.sentMilestone = marks[m];
+      send(marks[m] === CONFIG.COMPLETE_PCT ? 'complete' : 'p' + marks[m], cov, sum, n);
+    }
+  }
+}
+
+function setBar(c) {
+  $('pbar').style.width = c + '%';
+  if (c >= CONFIG.COMPLETE_PCT) {
+    $('pnote').textContent = 'ดูจบแล้ว ' + c + '%';
+    $('pdone').style.display = 'inline-flex';
+    $('nextBtn').style.display = S.cur && S.cur.ep < 9 && S.mode !== 'review' ? 'block' : 'none';
+    if (S.mode === 'review') $('pnote').textContent = 'ทบทวนจบแล้ว กดกลับไปรายการเพื่อลองตอบใหม่';
+  } else $('pnote').textContent = 'ดูแล้ว ' + c + '% · ดูต่อเนื่องจนจบเพื่อบันทึกว่าดูแล้ว';
+}
+
+function keyOf() { return (S.mode === 'review' ? 'bfr_' : 'bfv_') + S.userId + '_' + S.cur.ep; }
+function curCov(ep) {
+  if (S.mode === 'review') return (S.review && S.review.coverage && S.review.coverage[ep]) || 0;
+  return S.status.coverage[ep - 1] || 0;
+}
+function persist() {
+  if (S.watched && S.cur) store(keyOf(), S.watched.map(function (x) { return x ? '1' : '0'; }).join(''));
+}
+
+function send(ev, cov, sum, n, beacon) {
+  persist();
+  if (cov === S.lastSentCov && ev === 'progress') return;
+  S.lastSentCov = cov;
+  var ep = S.cur.ep;
+  var pr = api({ action: 'log', mode: S.mode, ep: ep, event: ev, coverage: cov, watched: sum, duration: n }, beacon);
+  pr.then(function (r) { if (r && r.ok) { if (r.status) S.status = r.status; if (r.review) S.review = r.review; } }).catch(function () {});
+  if (S.mode === 'review') { if (S.review && S.review.coverage && cov > (S.review.coverage[ep] || 0)) S.review.coverage[ep] = cov; }
+  else if (cov > (S.status.coverage[ep - 1] || 0)) S.status.coverage[ep - 1] = cov;
+}
+
+function flush(ev, beacon) {
+  if (!S.watched || !S.cur) return;
+  var n = S.watched.length, sum = 0; for (var i = 0; i < n; i++) sum += S.watched[i];
+  send(ev || 'progress', Math.round(100 * sum / n), sum, n, beacon);
+}
+
+function closePlayer() {
+  flush('close'); clearInterval(S.timer);
+  if (S.player) S.player.destroy(); S.player = null; S.cur = null;
+  $('player').style.display = 'none'; $('home').style.display = 'block';
+  var wasReview = S.mode === 'review';
+  api({ action: 'status' }).then(function (r) {
+    if (r && r.ok && r.status) { S.status = r.status; S.review = r.review || null; }
+    renderHome();
+    if (wasReview) $('review').scrollIntoView({ behavior: 'smooth' });
+  }).catch(function () { renderHome(); });
+}
+
+/* ---------------------- review after post-test ---------------------- */
+function escH(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+function renderReview() {
+  var R = S.review, box = $('review');
+  if (!R || !R.items || !R.items.length) { box.style.display = 'none'; return; }
+  var L = R.latest || { score: R.score, attempts: 1, stillWrong: R.items.map(function (x) { return x.no; }) };
+  var html = '<h2>เฉลยข้อที่คุณแม่ยังไม่แน่ใจ</h2><div class="sub">คะแนนล่าสุด ' + L.score + '/' + R.total +
+    (L.attempts > 1 ? ' (ครั้งแรก ' + R.score + ')' : '') +
+    ' · อ่านเฉลยแล้วกดดูวิดีโอตอนที่เกี่ยวข้องอีกครั้ง ดูครบแล้วลองตอบใหม่เฉพาะข้อเหล่านี้</div>';
+  R.items.forEach(function (it) {
+    var c = (R.coverage && R.coverage[it.ep]) || 0, done = c >= CONFIG.COMPLETE_PCT;
+    html += '<div class="qi"><div class="q">ข้อ ' + it.no + ' · ' + escH(it.t) + '</div>' +
+      '<div class="a">คุณแม่ตอบ: <span class="no">' + escH(it.your || '-') + '</span> · คำตอบที่ถูก: <span class="yes">' + escH(it.key) + '</span></div>' +
+      '<div class="why">' + escH(it.why) + '</div>' +
+      (it.ep ? '<button class="w' + (done ? ' done' : '') + '" onclick="openEp(' + it.ep + ',\'review\')">' +
+      (done ? 'ทบทวนตอนที่ ' + it.ep + ' แล้ว (ดูซ้ำได้)' : 'ดูวิดีโอตอนที่ ' + it.ep + ' อีกครั้ง' + (c > 0 ? ' (' + c + '%)' : '')) + '</button>'
+      : '<div class="note" style="text-align:left">เรื่องนี้พยาบาลจะสอนและให้คุณแม่ลองทำข้างเตียง หรือทักถามได้ในเมนู "ปรึกษาพยาบาล"</div>') + '</div>';
+  });
+  if (S.retakeRes) {
+    var rr = S.retakeRes;
+    if (rr.still.length === 0) html += '<div class="good">ตอบถูกครบ ' + rr.corrected + '/' + rr.total + ' ข้อแล้ว เข้าใจถูกต้องแล้วค่ะ เก่งมาก</div>';
+    else {
+      html += '<div class="alert" style="display:block">ถูก ' + rr.corrected + '/' + rr.total + ' ข้อ ยังมี ' + rr.still.length +
+        ' ข้อที่อยากให้คุณแม่ทักถามพยาบาลในเมนู "ปรึกษาพยาบาล" ได้เลยค่ะ</div>';
+      rr.still.forEach(function (it) { html += '<div class="qi"><div class="q">ข้อ ' + it.no + '</div><div class="why">คำตอบที่ถูก: ' + escH(it.key) + ' · ' + escH(it.why) + '</div></div>'; });
+      html += '<button class="w" style="margin-top:8px" onclick="retryRetake()">อ่านเฉลยแล้ว ลองตอบใหม่อีกครั้ง</button>';
+    }
+    html += '<div class="note">คะแนนล่าสุด ' + L.score + '/' + R.total + '</div>';
+  } else if (R.done && L.attempts > 1 && L.stillWrong.length === 0 && !S.retryAgain) {
+    html += '<div class="good">ทบทวนแล้วตอบถูกครบทุกข้อ คะแนนล่าสุด ' + L.score + '/' + R.total + ' เก่งมากค่ะ</div>' +
+      '<button class="w" style="margin-top:8px" onclick="retryRetake()">อยากลองตอบอีกครั้ง</button>';
+  } else if (R.done) {
+    html += '<h2 style="margin-top:16px">ลองตอบใหม่อีกครั้ง</h2>';
+    R.items.forEach(function (it) {
+      html += '<div class="qi"><div class="q">ข้อ ' + it.no + ' · ' + escH(it.t) + '</div><div class="opts">' +
+        ['ใช่', 'ไม่ใช่', 'ไม่ทราบ'].map(function (v) {
+          return '<button class="' + (S.retakeAns[it.no] === v ? 'sel' : '') + '" onclick="pickRetake(' + it.no + ',\'' + v + '\')">' + v + '</button>';
+        }).join('') + '</div></div>';
+    });
+    html += '<button class="cta" style="margin-top:12px" onclick="sendRetake()">ส่งคำตอบ</button>';
+    if (R.retake) html += '<div class="note">ครั้งก่อนตอบถูก ' + R.retake.corrected + '/' + R.retake.total + ' ข้อ</div>';
+  } else {
+    var left = R.eps.filter(function (e) { return ((R.coverage && R.coverage[e]) || 0) < CONFIG.COMPLETE_PCT; }).length;
+    html += '<div class="note" style="margin-top:10px">ดูวิดีโอทบทวนอีก ' + left + ' ตอน แล้วจะลองตอบใหม่ได้ค่ะ</div>';
+  }
+  box.innerHTML = html; box.style.display = 'block';
+}
+
+function pickRetake(no, v) { S.retakeAns[no] = v; renderReview(); }
+function retryRetake() { S.retakeRes = null; S.retakeAns = {}; S.retryAgain = true; renderReview(); $('review').scrollIntoView({ behavior: 'smooth' }); }
+
+function sendRetake() {
+  var R = S.review; if (!R) return;
+  var miss = R.items.filter(function (it) { return !S.retakeAns[it.no]; });
+  if (miss.length) { showAlert('ยังไม่ได้ตอบข้อ ' + miss.map(function (x) { return x.no; }).join(', ')); return; }
+  api({ action: 'retake', answers: S.retakeAns }).then(function (r) {
+    if (!r || !r.ok) { showAlert((r && r.error) || 'ส่งไม่สำเร็จ ลองอีกครั้งนะคะ'); return; }
+    S.retakeRes = r;
+    if (r.latest) {   // อัปเดตคะแนนล่าสุดบนหน้าจอทันที
+      R.latest = { score: r.latest.score, attempts: r.latest.attempts, pass: r.latest.pass,
+                   stillWrong: r.still.map(function (x) { return x.no; }) };
+      R.retake = { corrected: r.corrected, total: r.total, stillWrong: R.latest.stillWrong };
+      if (S.status) S.status.posttestScore = r.latest.score;
+    }
+    renderHome(); $('review').scrollIntoView({ behavior: 'smooth' });
+  }).catch(function () { showAlert('เชื่อมต่อไม่สำเร็จ ลองอีกครั้งนะคะ'); });
+}
+
+function openNext() { var ep = S.cur ? S.cur.ep + 1 : 1; flush('close'); clearInterval(S.timer); if (S.player) S.player.destroy(); openEp(ep, 'first'); }
+
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flush('hidden', true); });
+
+start();
+</script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>มหัศจรรย์นมแม่ · วิดีโอ 9 ตอน</title>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<style>
+  :root { --pink:#E86A92; --pink-d:#B8336A; --pink-l:#FDEEF3; --blue:#5AA9E6; --blue-d:#1F6699; --blue-l:#EAF4FD;
+          --mint:#DDF1E8; --mint-d:#17735D; --ink:#2B3440; --muted:#5E6B78; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; font-family:Sarabun,sans-serif; color:var(--ink); background:linear-gradient(180deg,#FFF5F8 0%,#F2F8FE 100%); min-height:100vh; }
+  .wrap { max-width:520px; margin:auto; padding:18px 16px 110px; }
+  h1 { font-family:Mitr,sans-serif; font-weight:600; font-size:24px; margin:0; color:var(--pink-d); }
+  .hello { font-size:15px; color:var(--muted); margin:2px 0 14px; }
+  .progress { background:#fff; border-radius:20px; padding:14px 16px; display:flex; gap:14px; align-items:center; box-shadow:0 4px 18px rgba(232,106,146,.12); }
+  .ring { width:74px; height:74px; flex:none; }
+  .ptext b { font-family:Mitr,sans-serif; font-size:18px; color:var(--blue-d); display:block; }
+  .ptext span { font-size:14px; color:var(--muted); }
+  .list { display:flex; flex-direction:column; gap:10px; margin-top:14px; }
+  .ep { display:flex; gap:12px; align-items:center; background:#fff; border:0; border-radius:16px; padding:12px; text-align:left; font:inherit; color:inherit; cursor:pointer; box-shadow:0 2px 10px rgba(31,102,153,.07); min-height:64px; width:100%; }
+  .num { width:42px; height:42px; border-radius:14px; flex:none; display:flex; align-items:center; justify-content:center; font-family:Mitr,sans-serif; font-size:16px; background:var(--blue-l); color:var(--blue-d); }
+  .ep.done .num { background:var(--mint); color:var(--mint-d); }
+  .ep .t { flex:1; min-width:0; }
+  .ep .t b { display:block; font-weight:600; font-size:15.5px; line-height:1.35; }
+  .bar { height:6px; background:#EEF2F6; border-radius:3px; margin-top:6px; overflow:hidden; }
+  .bar i { display:block; height:100%; background:linear-gradient(90deg,var(--blue),var(--pink)); border-radius:3px; }
+  .ep .s { font-size:12.5px; color:var(--muted); margin-top:3px; }
+  .ep.done .s { color:var(--mint-d); font-weight:600; }
+  .player { display:none; }
+  .back { background:none; border:0; font:inherit; color:var(--blue-d); font-size:16px; padding:8px 0; cursor:pointer; display:flex; gap:6px; align-items:center; min-height:44px; }
+  .frame { position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:16px; overflow:hidden; margin-top:6px; }
+  .frame > div, .frame iframe, .frame video { position:absolute; inset:0; width:100%; height:100%; border:0; }
+  .ptitle { font-family:Mitr,sans-serif; font-size:19px; margin:12px 0 4px; color:var(--pink-d); }
+  .pnote { font-size:14px; color:var(--muted); }
+  .badge { display:inline-flex; gap:6px; align-items:center; background:var(--mint); color:var(--mint-d); border-radius:999px; padding:6px 12px; font-weight:600; font-size:14px; margin-top:10px; }
+  .footer { position:fixed; left:0; right:0; bottom:0; padding:12px 16px calc(12px + env(safe-area-inset-bottom)); background:rgba(255,255,255,.96); box-shadow:0 -4px 16px rgba(0,0,0,.06); }
+  .footer .in { max-width:520px; margin:auto; }
+  .cta { width:100%; border:0; border-radius:16px; min-height:52px; font-family:Mitr,sans-serif; font-size:17px; color:#fff; background:linear-gradient(90deg,var(--pink),#F08BAA); cursor:pointer; }
+  .cta[disabled] { background:#D7DEE6; color:#5E6B78; cursor:not-allowed; }
+  .note { font-size:13px; color:var(--muted); text-align:center; margin-top:6px; }
+  .alert { background:var(--pink-l); color:var(--pink-d); border-radius:14px; padding:12px 14px; margin-top:12px; font-size:15px; display:none; }
+  .center { text-align:center; padding:60px 10px; color:var(--muted); }
+  .rv { background:#fff; border-radius:20px; padding:14px 16px; margin-top:14px; box-shadow:0 4px 18px rgba(31,102,153,.10); }
+  .rv h2 { font-family:Mitr,sans-serif; font-size:19px; color:var(--blue-d); margin:0 0 4px; }
+  .rv .sub { font-size:14px; color:var(--muted); margin-bottom:10px; }
+  .qi { border:1.5px solid #E6EEF6; border-radius:16px; padding:12px; margin-top:10px; }
+  .qi .q { font-weight:600; font-size:15px; line-height:1.5; }
+  .qi .a { font-size:14px; margin-top:6px; line-height:1.6; }
+  .qi .a .no { color:#A8324F; } .qi .a .yes { color:var(--mint-d); font-weight:600; }
+  .qi .why { background:var(--blue-l); border-radius:12px; padding:8px 10px; font-size:14px; line-height:1.6; margin-top:8px; }
+  .qi .w { margin-top:8px; width:100%; border:0; border-radius:12px; min-height:46px; font-family:Mitr,sans-serif; font-size:15px; background:var(--pink-l); color:var(--pink-d); cursor:pointer; }
+  .qi .w.done { background:var(--mint); color:var(--mint-d); }
+  .opts { display:flex; gap:8px; margin-top:8px; }
+  .opts button { flex:1; min-height:46px; border-radius:12px; border:1.5px solid #D9E3EE; background:#fff; font-family:inherit; font-size:15px; cursor:pointer; }
+  .opts button.sel { background:var(--blue-l); border-color:var(--blue); color:var(--blue-d); font-weight:600; }
+  .good { background:var(--mint); color:var(--mint-d); border-radius:14px; padding:12px; margin-top:10px; font-size:15px; }
+  .next { margin-top:12px; width:100%; border:0; border-radius:14px; min-height:48px; font-family:Mitr,sans-serif; font-size:16px; background:var(--blue-l); color:var(--blue-d); cursor:pointer; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="loading" class="center">กำลังโหลด…</div>
+
+  <div id="home" style="display:none">
+    <h1>มหัศจรรย์นมแม่</h1>
+    <div class="hello" id="hello">วิดีโอ 9 ตอน สำหรับคุณแม่ลูกป่วย</div>
+    <div class="progress">
+      <svg class="ring" viewBox="0 0 80 80" aria-hidden="true">
+        <circle cx="40" cy="40" r="32" fill="none" stroke="#EEF2F6" stroke-width="10"/>
+        <circle id="ringArc" cx="40" cy="40" r="32" fill="none" stroke="#E86A92" stroke-width="10" stroke-linecap="round"
+                stroke-dasharray="201" stroke-dashoffset="201" transform="rotate(-90 40 40)"/>
+        <text id="ringText" x="40" y="46" text-anchor="middle" font-family="Mitr" font-size="18" fill="#1F6699">0/9</text>
+      </svg>
+      <div class="ptext"><b id="progTitle">ดูแล้ว 0 จาก 9 ตอน</b><span id="progSub">ดูให้จบทุกตอน แล้วทำแบบทดสอบได้เลย</span></div>
+    </div>
+    <div id="alert" class="alert"></div>
+    <div id="review" class="rv" style="display:none"></div>
+    <div class="list" id="list"></div>
+  </div>
+
+  <div id="player" class="player">
+    <button class="back" onclick="closePlayer()" aria-label="กลับไปหน้ารายการ">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+      กลับไปรายการ
+    </button>
+    <div class="frame" id="frame"></div>
+    <div class="ptitle" id="ptitle"></div>
+    <div class="bar" style="height:8px"><i id="pbar" style="width:0%"></i></div>
+    <div class="pnote" id="pnote">ดูต่อเนื่องจนจบเพื่อบันทึกว่าดูแล้ว</div>
+    <div id="pdone" class="badge" style="display:none">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+      ดูจบแล้ว บันทึกเรียบร้อย
+    </div>
+    <button id="nextBtn" class="next" style="display:none" onclick="openNext()">ดูตอนถัดไป</button>
+  </div>
+</div>
+
+<div class="footer" id="footer" style="display:none"><div class="in">
+  <button class="cta" id="ptBtn" disabled onclick="goPosttest()">ทำแบบทดสอบหลังเรียน</button>
+  <div class="note" id="ptNote">ดูให้ครบ 9 ตอนก่อน</div>
+</div></div>
+
+<script>
+/* =================== ตั้งค่า (แก้เฉพาะส่วนนี้) =================== */
+var CONFIG = {
+  LIFF_ID: '2011084111-perCVRui',
+  GAS_URL: 'https://script.google.com/macros/s/AKfycbwV2MJZd8Zj0f1I91EmLzbyN1dwweij33XQbJL2JXYWt3pnPyunu3Vxg726l-JrJiN-/exec',
+  POSTTEST_URL: 'https://liff.line.me/2011084111-MjM96fad',
+  COMPLETE_PCT: 90,
+  // วิดีโอแต่ละตอน: วางไฟล์ ep1.mp4 ถึง ep9.mp4 ไว้ใน repo เดียวกับไฟล์นี้ (ไม่ต้องแก้ส่วนนี้)
+  // แก้คลิปตอนไหน แค่อัปไฟล์ใหม่ทับชื่อเดิม เช่น ep3.mp4
+  // (ถ้าจะใช้ YouTube แทนบางตอน: type: 'youtube', id: 'รหัสวิดีโอ')
+  EPISODES: [
+    { ep: 1, title: 'นมแม่คือยา', type: 'mp4', url: 'ep1.mp4' },
+    { ep: 2, title: 'เปิดโรงงานน้ำนมในเวลาทอง (บีบเก็บน้ำนม)', type: 'mp4', url: 'ep2.mp4' },
+    { ep: 3, title: 'การจัดการและเก็บรักษาน้ำนมแม่', type: 'mp4', url: 'ep3.mp4' },
+    { ep: 4, title: 'วัคซีนหยดแรกของลูก (ป้ายปาก OIT)', type: 'mp4', url: 'ep4.mp4' },
+    { ep: 5, title: 'อ้อมกอดบำบัด (KMC)', type: 'mp4', url: 'ep5.mp4' },
+    { ep: 6, title: 'ซ้อมใหญ่ก่อนลงสนามจริง (ดูดเต้าเปล่า NNS)', type: 'mp4', url: 'ep6.mp4' },
+    { ep: 7, title: 'มื้อแรกที่รอคอย (เปลี่ยนผ่านสู่เต้า)', type: 'mp4', url: 'ep7.mp4' },
+    { ep: 8, title: 'ชั่งน้ำหนักทดสอบ (Test Weight)', type: 'mp4', url: 'ep8.mp4' },
+    { ep: 9, title: 'ตัวไกลแต่ใจใกล้กัน (เตรียมกลับบ้าน)', type: 'mp4', url: 'ep9.mp4' }
+  ]
+};
+/* ================================================================ */
+
+var S = { review: null, mode: 'first', retakeAns: {}, retakeRes: null, userId: '', idToken: '', status: null, cur: null, player: null, watched: null, lastT: null, timer: null,
+          sentMilestone: 0, lastSentCov: -1, wantPosttest: false };
+
+function $(id) { return document.getElementById(id); }
+function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+
+function api(body, beacon) {
+  body.userId = S.userId; body.idToken = S.idToken;
+  var data = JSON.stringify(body);
+  if (beacon && navigator.sendBeacon) {
+    navigator.sendBeacon(CONFIG.GAS_URL, new Blob([data], { type: 'text/plain' }));
+    return Promise.resolve(null);
+  }
+  return fetch(CONFIG.GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: data })
+    .then(function (r) { return r.json(); });
+}
+
+function start() {
+  liff.init({ liffId: CONFIG.LIFF_ID }).then(function () {
+    if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
+    S.idToken = liff.getIDToken() || '';
+    return liff.getProfile().then(function (p) {
+      S.userId = p.userId;
+      $('hello').textContent = 'สวัสดีค่ะ คุณแม่ ' + (p.displayName || '') + ' · วิดีโอ 9 ตอนสำหรับคุณแม่ลูกป่วย';
+      return api({ action: 'status' });
+    });
+  }).then(function (r) {
+    if (!r) return;
+    $('loading').style.display = 'none';
+    if (!r.ok) return fail(r.error);
+    if (!r.matched) {
+      $('home').style.display = 'block';
+      showAlert('ยังไม่พบ BF Code ของคุณแม่ กรุณาลงทะเบียนในเมนู LINE ก่อน หรือแจ้งพยาบาลค่ะ');
+      $('list').innerHTML = '';
+      return;
+    }
+    S.status = r.status; S.review = r.review || null;
     var q = new URLSearchParams(location.search);
     S.wantPosttest = q.get('go') === 'posttest';
     renderHome();
