@@ -212,6 +212,20 @@
     .loading p{font-family:var(--font-head);color:var(--pink-deep);margin:0;font-size:18px;font-weight:700;}
     .loading small{color:var(--muted);margin-top:6px;font-size:14.5px;min-height:24px;}
 
+    /* ---------- ประตูเชื่อมต่อ LINE ---------- */
+    .gate{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;
+      background:rgba(255,246,250,.97);backdrop-filter:blur(4px);text-align:center;padding:28px;}
+    .gate.show{display:flex;}
+    .gate .gate-card{max-width:360px;background:#fff;border-radius:26px;padding:26px 22px;box-shadow:0 10px 28px rgba(240,106,155,.15);}
+    .gate .gate-emoji{font-size:54px;line-height:1;display:inline-block;animation:bounce 1.6s ease-in-out infinite;}
+    .gate h2{font-family:var(--font-head);color:var(--pink-deep);font-size:20px;margin:12px 0 8px;}
+    .gate p{margin:0 0 6px;color:#6F6480;font-size:15.5px;}
+    .gate .gate-tip{font-size:13.5px;color:var(--muted);background:#FFF8FB;border-radius:14px;padding:10px 12px;margin-top:10px;text-align:left;}
+    .gate .btn{display:none;width:100%;margin-top:14px;}
+    .gate .spin{width:34px;height:34px;border-radius:50%;border:4px solid var(--pink-soft);border-top-color:var(--pink-deep);
+      margin:14px auto 0;animation:spin 1s linear infinite;}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
     .toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%) translateY(20px);opacity:0;z-index:30;
       background:#fff;color:var(--text);padding:12px 18px;border-radius:99px;font-size:15px;font-weight:600;width:max-content;max-width:88vw;
       box-shadow:0 10px 26px rgba(155,123,232,.25);border:2px solid var(--pink-soft);
@@ -338,10 +352,28 @@
 </div>
 <div class="toast" id="toast"></div>
 
+<!-- เชื่อมต่อบัญชี LINE (ต้องได้บัญชี LINE จริงก่อนจึงจะกรอกได้) -->
+<div class="gate show" id="lineGate">
+  <div class="gate-card">
+    <div class="gate-emoji" id="gateEmoji">💬</div>
+    <h2 id="gateTitle">กำลังเชื่อมต่อบัญชี LINE...</h2>
+    <p id="gateText">รอสักครู่นะคะ</p>
+    <div class="spin" id="gateSpin"></div>
+    <div class="gate-tip" id="gateTip" style="display:none">💡 วิธีเปิดที่ถูกต้อง: กดลิงก์ลงทะเบียน<b>จากในแชท LINE</b>
+      ของโรงพยาบาล (ไม่สแกน QR ด้วยแอปกล้อง และไม่กด "เปิดในเบราว์เซอร์")</div>
+    <button class="btn btn-primary" id="gateRetry" type="button">ลองเชื่อมต่ออีกครั้ง 🔄</button>
+  </div>
+</div>
+
 <script>
   // ======================= ตั้งค่า (แก้ตรงนี้) =======================
   const LIFF_ID        = "2011084111-zw20kdNZ";
   const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzKd8_TFqplhKBblC_T7AawhNy2Pr3p9VePEvqBUtc-_aZtynG0j5A47ymH0P4p-bih/exec";   // URL ของ Apps Script ที่ลงท้ายด้วย /exec
+
+  // โหมดทดสอบ: เปิดได้เฉพาะเมื่อพยาบาลเติม ?test=1 ท้ายลิงก์เอง (คุณแม่จะไม่ตกเข้าโหมดทดสอบโดยไม่รู้ตัวอีก)
+  const IS_TEST = new URLSearchParams(location.search).get("test") === "1" || LIFF_ID.indexOf("ใส่") === 0;
+  const LIFF_TIMEOUT_MS = 20000;   // รอเชื่อม LINE ได้นานสุด 20 วินาที (เผื่อเน็ตช้า)
+  const UID_RE = /^U[0-9a-f]{32}$/i;
 
   // ตัวเลือกในขั้นที่ 2 — แก้ให้ตรงกับตัวเลือกในแบบฟอร์มเดิมได้
   // other: true = มีตัวเลือก "อื่นๆ (ระบุ)"
@@ -419,33 +451,66 @@
 
   const state = {
     step: 1, quizPage: 0, consent: "", answers: new Array(QUESTIONS.length).fill(""),
-    profile: {}, lineUserId: "TEST_MODE", submitting: false
+    profile: {}, lineUserId: "", submitting: false
   };
 
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
   // ---------------- LINE LIFF ----------------
+  function gate(mode, title, text) {
+    // mode: "wait" = กำลังเชื่อม, "error" = เชื่อมไม่สำเร็จ, "hide" = พร้อมใช้งาน
+    $("lineGate").classList.toggle("show", mode !== "hide");
+    if (mode === "hide") return;
+    $("gateTitle").textContent = title;
+    $("gateText").textContent = text;
+    $("gateEmoji").textContent = mode === "error" ? "🙏" : "💬";
+    $("gateSpin").style.display = mode === "wait" ? "block" : "none";
+    $("gateTip").style.display = mode === "error" ? "block" : "none";
+    $("gateRetry").style.display = mode === "error" ? "block" : "none";
+  }
+
   async function initLiff() {
-    const testMode = () => { state.lineUserId = "TEST_MODE"; $("testBadge").style.display = "inline-block"; };
-    if (typeof liff === "undefined" || LIFF_ID.indexOf("ใส่") === 0) return testMode();
+    if (IS_TEST) {   // พยาบาลทดสอบบนคอม
+      state.lineUserId = "TEST_MODE";
+      $("testBadge").style.display = "inline-block";
+      gate("hide");
+      return true;
+    }
+    gate("wait", "กำลังเชื่อมต่อบัญชี LINE...", "รอสักครู่นะคะ");
     try {
+      if (typeof liff === "undefined") throw new Error("โหลด LINE SDK ไม่สำเร็จ");
       await Promise.race([
         liff.init({ liffId: LIFF_ID }),
-        new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 8000))
+        new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), LIFF_TIMEOUT_MS))
       ]);
-      if (liff.isLoggedIn()) {
-        const p = await liff.getProfile();
-        state.lineUserId = p.userId || "TEST_MODE";
-        if (!p.userId) testMode();
-      } else {
-        testMode(); // เปิดนอกแอป LINE → โหมดทดสอบ (ให้พยาบาลเทสบนคอมได้)
+      if (!liff.isLoggedIn()) {
+        // เปิดในเบราว์เซอร์อื่น (Safari/Chrome) → พาไปล็อกอิน LINE แล้วกลับมาหน้านี้อัตโนมัติ
+        gate("wait", "กำลังพาไปเข้าสู่ระบบ LINE...", "เข้าสู่ระบบแล้วจะกลับมาหน้านี้เองค่ะ");
+        liff.login({ redirectUri: location.href });
+        return false;
       }
+      const p = await liff.getProfile();
+      if (!p || !UID_RE.test(p.userId || "")) throw new Error("ไม่ได้รับรหัสผู้ใช้ LINE");
+      state.lineUserId = p.userId;
+      gate("hide");
+      return true;
     } catch (err) {
-      console.warn("LIFF init:", err);
-      testMode();
+      console.warn("LIFF:", err);
+      state.lineUserId = "";
+      const slow = String(err && err.message) === "timeout";
+      gate("error", "เชื่อมต่อ LINE ไม่สำเร็จ",
+        slow ? "สัญญาณอินเทอร์เน็ตอาจช้า ลองกดเชื่อมต่ออีกครั้งนะคะ"
+             : "รบกวนปิดหน้านี้ แล้วเปิดลิงก์ลงทะเบียนจากในแชท LINE อีกครั้งนะคะ");
+      return false;
     }
   }
+
+  $("gateRetry").addEventListener("click", () => {
+    // โหลดหน้าใหม่ทั้งหน้า (ข้อมูลที่กรอกไว้ยังไม่หาย ถ้ายังไม่ได้ปิดหน้าต่าง)
+    if (state.step === 1 && !$("motherName").value.trim()) location.reload();
+    else initLiff();
+  });
 
   // ---------------- สร้างหน้าขั้นที่ 2 ----------------
   function buildProfile() {
@@ -673,8 +738,13 @@
     }
   }
 
-  function submit() {
+  async function submit() {
     if (state.submitting) return;
+    // ต้องได้บัญชี LINE จริงก่อนส่งทุกครั้ง (ยกเว้นโหมดทดสอบที่พยาบาลเปิดเอง)
+    if (!IS_TEST && !UID_RE.test(state.lineUserId)) {
+      const ok = await initLiff();
+      if (!ok || !UID_RE.test(state.lineUserId)) return;
+    }
     state.submitting = true;
     $("btnNext").disabled = true;
     setLoading(true);
