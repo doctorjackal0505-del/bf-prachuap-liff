@@ -45,7 +45,7 @@
   .center .big { font-size:46px; }
   .cs { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:12px; }
   .cb { border:2px solid var(--pink); background:var(--pink-l); border-radius:16px; padding:10px 2px 8px; font-family:inherit; color:var(--pink-d); cursor:pointer; min-height:92px; }
-  .cb .i { font-size:26px; line-height:1.2; } .cb b { display:block; font-size:14px; } .cb small { font-size:11px; color:var(--pink-d); }
+  .cb .i { font-size:26px; line-height:1.1; margin-bottom:8px; } .cb b { display:block; font-size:14px; line-height:1.5; } .cb small { font-size:11px; color:var(--pink-d); }
   .cb.on { background:linear-gradient(180deg,var(--pink),#F08BAA); color:#fff; } .cb.on small { color:#fff; }
   .cb:disabled { border:2px dashed #E9E4EE; background:#fff; color:#A79FB2; cursor:default; } .cb:disabled small { color:#A79FB2; } .cb:disabled .i { filter:grayscale(1); opacity:.5; }
   #certPanel { margin-top:14px; }
@@ -90,13 +90,13 @@
       <div id="certPanel" style="display:none">
         <div class="hint" id="certBusy" role="status"></div>
         <img id="certImg" alt="เกียรติบัตรเชิดชูคุณแม่นมแม่">
-        <p class="tip" id="certTip" style="display:none">กดค้างที่รูปเพื่อบันทึก แล้วส่งไปอวดได้เลยค่ะ 💗</p>
+        <p class="tip" id="certTip" style="display:none">กดค้างที่รูปเพื่อบันทึก แล้วส่งไปอวดได้เลย</p>
         <input type="file" id="certPhoto" accept="image/*" style="display:none">
         <button class="btn" id="certPhotoBtn" type="button">📷 ใส่รูปถ่ายคู่กับลูก</button>
         <label for="certName">ชื่อลูกน้อยบนเกียรติบัตร</label>
         <input type="text" id="certName" maxlength="40" placeholder="เช่น น้องต้นกล้า" autocomplete="off">
         <button class="btn ghost" id="certNameBtn" type="button" style="display:none">ใช้ชื่อนี้</button>
-        <div class="hint" id="certHint">รูปถ่ายใช้ในเครื่องของคุณแม่เท่านั้น ไม่ถูกส่งเข้าระบบค่ะ</div>
+        <div class="hint" id="certHint">รูปใช้ในเครื่องคุณแม่เท่านั้น ไม่ถูกส่งเข้าระบบ</div>
       </div>
     </div>
 
@@ -145,15 +145,23 @@ function whoAt(ref, key, age) {
 
 let myUserId = '';   // ว่าง = โหมดตัวอย่าง (ไม่บันทึกอะไรกลับไป)
 
+// ทุกขั้นตอนมีเวลาหมดรอ จึงไม่ค้างที่หน้ากำลังเปิด
+function withTimeout(promise, ms, code) {
+  let timer;
+  return Promise.race([promise, new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(code)), ms); })]).finally(() => clearTimeout(timer));
+}
+
 async function start() {
   const q = new URLSearchParams(location.search);
   if (q.get('demo') === '1') return render(DEMO);
   try {
-    await liff.init({ liffId: CONFIG.LIFF_ID });
+    if (!/^\d{10}-\w+$/.test(CONFIG.LIFF_ID.trim())) throw new Error('CONFIG-LIFF_ID');
+    if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(CONFIG.GAS_WEBAPP_URL.trim())) throw new Error('CONFIG-GAS_URL');
+    await withTimeout(liff.init({ liffId: CONFIG.LIFF_ID.trim() }), 12000, 'LIFF-INIT-TIMEOUT');
     if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
-    const prof = await liff.getProfile();
-    const url = CONFIG.GAS_WEBAPP_URL + '?' + new URLSearchParams({ action: 'getGrowthProfile', userId: prof.userId });
-    const res = await (await fetch(url, { redirect: 'follow' })).json();
+    const prof = await withTimeout(liff.getProfile(), 10000, 'LIFF-PROFILE-TIMEOUT');
+    const url = CONFIG.GAS_WEBAPP_URL.trim() + '?' + new URLSearchParams({ action: 'getGrowthProfile', userId: prof.userId });
+    const res = await withTimeout(fetch(url, { redirect: 'follow' }).then(r => r.json()), 45000, 'GAS-TIMEOUT');
     if (!res.ok) throw new Error(res.error || 'โหลดข้อมูลไม่สำเร็จ');
     if (res.status === 'pending') return msg('⏳', 'กำลังเตรียมข้อมูลของน้องอยู่ค่ะ', 'ทีมพยาบาลกำลังจับคู่รหัสของคุณแม่ ลองเข้ามาใหม่ภายหลังนะคะ');
     if (res.status === 'not_joined' || res.status === 'not_registered') return msg('🤍', 'ขอบคุณที่แวะมานะคะ', 'หน้านี้สำหรับคุณแม่ที่เข้าร่วมโครงการ ทักแชทสอบถามพยาบาลได้เลยค่ะ');
@@ -347,7 +355,7 @@ function setupCerts(res) {
   certUI.name = Cert.formatBabyName((res.baby || {}).displayName);
   $('certName').value = certUI.name;
   $('certIntro').textContent = certUI.list.size
-    ? 'แตะเดือนที่ได้รับแล้ว เพื่อเปิดดูหรือใส่รูปย้อนหลังได้ทุกเมื่อค่ะ'
+    ? 'แตะเดือนที่ได้รับแล้ว เพื่อเปิดหรือใส่รูปย้อนหลัง'
     : 'บันทึกติดตามผลช่วง 1, 2, 4 หรือ 6 เดือน แล้วเกียรติบัตรจะมาอยู่ตรงนี้ค่ะ';
   $('certShelf').innerHTML = '';
   months.forEach(m => {
@@ -360,7 +368,7 @@ function setupCerts(res) {
 }
 
 function certHint(text, err) { $('certHint').textContent = text; $('certHint').className = 'hint' + (err ? ' err' : ''); }
-const CERT_PRIVACY = 'รูปถ่ายใช้ในเครื่องของคุณแม่เท่านั้น ไม่ถูกส่งเข้าระบบค่ะ';
+const CERT_PRIVACY = 'รูปใช้ในเครื่องคุณแม่เท่านั้น ไม่ถูกส่งเข้าระบบ';
 
 function openCert(m) {
   certUI.tier = m;
