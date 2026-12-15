@@ -21,7 +21,7 @@
       };
       const t = THEMES[FONT_THEME] || THEMES.cute;
       const link = document.createElement("link");
-0j5A47ymH0P      link.rel = "stylesheet";
+      link.rel = "stylesheet";
       link.href = "https://fonts.googleapis.com/css2?family=" + t.family + "&display=swap";
       document.head.appendChild(link);
       const root = document.documentElement.style;
@@ -923,25 +923,56 @@
   }
 
   // ---------------- LINE LIFF ----------------
+  // ทุกขั้นตอนมีเวลาหมดรอ และบอกรหัสสาเหตุบนหน้าจอ จึงไม่ค้างที่หน้ากำลังโหลด
+  const inLine = /\bLine\//i.test(navigator.userAgent);
+  function withTimeout(promise, ms, code) {
+    let timer;
+    return Promise.race([promise, new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(code)), ms); })])
+      .finally(() => clearTimeout(timer));
+  }
+  function configProblem() {
+    if (typeof LIFF_ID === "undefined" || typeof GAS_WEBAPP_URL === "undefined") return "CONFIG-SYNTAX";   // ลืมเครื่องหมาย " หรือ ; ในส่วนตั้งค่า
+    if (!/^\d{10}-\w+$/.test(LIFF_ID.trim())) return "CONFIG-LIFF_ID";
+    if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(GAS_WEBAPP_URL.trim())) return "CONFIG-GAS_URL";
+    return "";
+  }
+  // LINE พาหน้าโหลดวนซ้ำหลายรอบในเวลาสั้น ๆ (มักเกิดจากลิงก์หรือ Endpoint URL ไม่ตรงกับ LIFF ID)
+  function reloadLoop() {
+    try {
+      const now = Date.now(), list = JSON.parse(sessionStorage.getItem("bf_boot") || "[]").filter(t => now - t < 30000);
+      list.push(now); sessionStorage.setItem("bf_boot", JSON.stringify(list));
+      return list.length >= 5;
+    } catch (e) { return false; }
+  }
+  function showBootError(code) {
+    setLoading(false);
+    const setup = code.indexOf("CONFIG") === 0 || code === "LIFF-LOOP";
+    showStatus(setup ? "🛠️" : "📶", setup ? "หน้านี้ยังตั้งค่าไม่เรียบร้อย" : "เปิดหน้านี้ไม่สำเร็จ",
+      (setup ? "รบกวนแจ้งพยาบาลพร้อมรหัสนี้นะคะ" : "ปิดหน้านี้แล้วเปิดใหม่จากเมนูในแชท LINE อีกครั้งนะคะ") + " (" + code + ")",
+      "ลองใหม่", () => { try { sessionStorage.removeItem("bf_boot"); } catch (e) {} location.reload(); });
+  }
   async function initLiff() {
     const testMode = () => { state.userId = "TEST_MODE"; $("testBadge").style.display = "inline-block"; };
-    if (typeof liff === "undefined" || LIFF_ID.indexOf("ใส่") === 0) return testMode();
+    if (typeof liff === "undefined") { if (inLine) throw new Error("LIFF-SDK"); return testMode(); }
     try {
-      await Promise.race([liff.init({ liffId: LIFF_ID }), new Promise((_, r) => setTimeout(() => r(new Error("timeout")), 8000))]);
-      if (liff.isLoggedIn()) {
-        const p = await liff.getProfile();
-        if (p.userId) state.userId = p.userId; else testMode();
-      } else testMode();
-    } catch (e) { console.warn("LIFF:", e); testMode(); }
+      await withTimeout(liff.init({ liffId: LIFF_ID.trim() }), 12000, "LIFF-INIT-TIMEOUT");
+      if (!liff.isLoggedIn()) { if (inLine) throw new Error("LIFF-LOGIN"); return testMode(); }
+      const p = await withTimeout(liff.getProfile(), 10000, "LIFF-PROFILE-TIMEOUT");
+      if (!p.userId) throw new Error("LIFF-PROFILE");
+      state.userId = p.userId;
+    } catch (e) {
+      console.warn("LIFF:", e);
+      if (!inLine) return testMode();                                  // เปิดในคอมเพื่อทดสอบ ทำงานเหมือนเดิม
+      throw new Error(/^LIFF-/.test(e.message) ? e.message : "LIFF-" + (e.code || e.message || "ERROR"));
+    }
   }
 
   // ---------------- คุยกับ Apps Script ----------------
   async function callGas(method, params, body) {
-    if (GAS_WEBAPP_URL.indexOf("ใส่") === 0) throw new Error("ยังไม่ได้ใส่ GAS_WEBAPP_URL");
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 45000);
     try {
-      let url = GAS_WEBAPP_URL;
+      let url = GAS_WEBAPP_URL.trim();
       const opt = { method, redirect: "follow", signal: ctrl.signal };
       if (method === "GET") url += "?" + new URLSearchParams(params).toString();
       else { opt.headers = { "Content-Type": "text/plain;charset=utf-8" }; opt.body = JSON.stringify(body); }
@@ -955,16 +986,17 @@
 
   async function loadProfile() {
     setLoading(true, "กำลังโหลดข้อมูลของน้อง...", "รอสักครู่นะคะ");
+    const slow = setTimeout(() => { $("loadingMsg").textContent = "ระบบใช้เวลานานกว่าปกติ รออีกนิดนะคะ (ไม่เกิน 45 วินาที)"; }, 8000);
     try {
       const params = { action: "getGrowthProfile", userId: state.userId };
       if (state.testCode) params.testCode = state.testCode;
       const res = await callGas("GET", params);
-      setLoading(false);
+      clearTimeout(slow); setLoading(false);
       if (!res.ok) throw new Error(res.error || "โหลดข้อมูลไม่สำเร็จ");
       handleStatus(res);
     } catch (err) {
       console.error(err);
-      setLoading(false);
+      setLoading(false); clearTimeout(slow);
       showStatus("📶", "เชื่อมต่อไม่สำเร็จ", "อาจเป็นเพราะสัญญาณอินเทอร์เน็ต ลองใหม่อีกครั้งนะคะ", "ลองใหม่", loadProfile);
     }
   }
@@ -1386,8 +1418,11 @@
   (async function start() {
     buildChips();
     setLoading(true);
-    await initLiff();
-    loadProfile();
+    const bad = configProblem() || (reloadLoop() ? "LIFF-LOOP" : "");
+    if (bad) return showBootError(bad);
+    try { await initLiff(); } catch (e) { return showBootError(String(e.message || e)); }
+    await loadProfile();
+    try { sessionStorage.removeItem("bf_boot"); } catch (e) {}
   })();
 </script>
 </body>
