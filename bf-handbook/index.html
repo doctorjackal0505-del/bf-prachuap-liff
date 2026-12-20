@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>คู่มือ BF Prachuap ฉบับค้นหา</title>
+<meta name="claude:search" content="แอปคู่มือการใช้งานระบบ BF Prachuap Model สำหรับพยาบาล แบบค้นหาได้ พิมพ์ปัญหาที่เจอแล้วได้หัวข้อและวิธีแก้จากคู่มือ มีหมวดแก้ปัญหา หัวข้อตามบท และคำศัพท์ หน้าตาสีชมพูฟ้าพาสเทล ใช้บนมือถือได้ เหมือนศูนย์ช่วยเหลือหรือ FAQ">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@500;600&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff7fa,#1c1520);--card:light-dark(#ffffff,#271e2c);--ink:light-dark(#2b2233,#f4ecf6);--soft:light-dark(#6f6377,#c3b6c9);--pink:light-dark(#f7c6d9,#5a2f45);--pinkd:light-dark(#d6457f,#ff8fbb);--blue:light-dark(#cfe6fb,#223a52);--blued:light-dark(#2f78c4,#8cc4ff);--line:light-dark(#f0dce6,#3b2e42);--hi:light-dark(#fff1a8,#6b5a12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 Sarabun,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Mitr,Sarabun,sans-serif;font-weight:600;line-height:1.2;margin:0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blued);outline-offset:2px}
+mark{background:var(--hi);color:inherit;border-radius:3px;padding:0 2px}
+.wrap{max-width:860px;margin:0 auto;padding-inline:max(16px,4vw)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:linear-gradient(160deg,var(--pink),var(--blue));padding-block:22px 26px}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.brand svg{flex:none}
+.brand h1{font-size:clamp(24px,5vw,36px)}
+.brand p{margin:2px 0 0;color:var(--soft);font-size:15px}
+.sbox{position:relative}
+#q{width:100%;font-size:18px;padding:16px 52px 16px 50px;border-radius:18px;border:2px solid transparent;background:var(--card);box-shadow:0 6px 20px light-dark(#d6457f22,#0006)}
+#q:focus{border-color:var(--pinkd);outline:none}
+.sbox .ic{position:absolute;left:16px;top:50%;translate:0 -50%;color:var(--pinkd)}
+#clr{position:absolute;right:6px;top:50%;translate:0 -50%;width:44px;height:44px;border:0;background:none;font-size:22px;color:var(--soft);cursor:pointer;display:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{border:0;background:var(--card);border-radius:999px;padding:8px 14px;min-height:40px;font-size:15px;cursor:pointer;box-shadow:0 2px 6px light-dark(#0000000d,#0004)}
+.chip:hover{background:var(--pink)}
+</style>
+<header>
+ <div class="wrap">
+  <div class="brand">
+   <svg width="54" height="54" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="27" fill="#fff"/><path d="M27 10c6 9 12 15 12 22a12 12 0 0 1-24 0c0-7 6-13 12-22z" fill="#f48fb8"/><path d="M27 10c6 9 12 15 12 22a12 12 0 0 1-6 10.4c2-8-2-17-6-32z" fill="#d6457f"/><ellipse cx="22" cy="31" rx="3" ry="5" fill="#fff" opacity=".7"/></svg>
+   <div><h1>คู่มือ BF Prachuap</h1><p>พิมพ์ปัญหาที่เจอ แล้วเลือกหัวข้อที่ตรงที่สุด</p></div>
+  </div>
+  <form class="sbox" id="sf" role="search">
+   <svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+   <input id="q" type="search" autocomplete="off" placeholder="เช่น มารดาไม่ได้รับ BF Code" aria-label="ค้นหาในคู่มือ">
+   <button type="button" id="clr" aria-label="ล้างคำค้น">×</button>
+  </form>
+  <div class="chips" id="chips"></div>
+ </div>
+</header>
+
+<style>
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:4px}
+.tab{flex:1;border:0;background:none;padding:12px 6px;min-height:48px;font-family:Mitr,sans-serif;font-size:16px;color:var(--soft);border-bottom:3px solid transparent;cursor:pointer}
+.tab[aria-selected=true]{color:var(--pinkd);border-color:var(--pinkd)}
+main{padding-block:18px 60px}
+.muted{color:var(--soft);font-size:15px}
+.grp{margin:22px 0 10px;font-size:19px;color:var(--blued)}
+.card{background:var(--card);border-radius:16px;border:1px solid var(--line);margin-bottom:10px;overflow:hidden}
+.card>button,.card>a{display:block;width:100%;text-align:left;border:0;background:none;padding:14px 16px;cursor:pointer;text-decoration:none;color:inherit}
+.card .t{font-weight:700;font-size:17px}
+.card .s{color:var(--soft);font-size:15px;margin-top:2px}
+.tag{display:inline-block;font-size:13px;padding:1px 9px;border-radius:999px;background:var(--blue);margin-right:6px;font-weight:600}
+.tag.p{background:var(--pink)}
+.ans{padding:0 16px 16px;display:none}
+.card.open .ans{display:block}
+.ans dt{font-weight:700;color:var(--pinkd);margin-top:8px}
+.ans dd{margin:2px 0 0}
+.more{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;color:var(--blued);font-weight:600;text-decoration:none}
+.num{color:var(--pinkd);font-family:Mitr,sans-serif;margin-right:6px}
+details.ch{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:10px}
+details.ch summary{padding:14px 16px;font-family:Mitr,sans-serif;font-size:17px;cursor:pointer;list-style-position:inside}
+details.ch a{display:block;padding:10px 16px 10px 22px;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+details.ch a.l3{padding-left:40px;font-size:16px}
+details.ch a:hover{background:var(--bg)}
+</style>
+<nav class="tabs"><div class="wrap" role="tablist">
+ <button class="tab" role="tab" id="t-fix" aria-selected="true">แก้ปัญหา</button>
+ <button class="tab" role="tab" id="t-toc" aria-selected="false">หัวข้อในคู่มือ</button>
+ <button class="tab" role="tab" id="t-terms" aria-selected="false">คำศัพท์</button>
+</div></nav>
+
+<style>
+#reader h2{font-size:clamp(24px,4.5vw,32px);margin:6px 0 4px}
+.crumb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.back{border:0;background:var(--pink);border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer;font-weight:600}
+.body{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:6px 18px 18px;margin-top:14px}
+.body img{max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line);display:block;margin:10px auto}
+.body table{border-collapse:collapse;width:100%;font-size:15px}
+.body td,.body th{border:1px solid var(--line);padding:6px 8px;vertical-align:top;text-align:left}
+.body th,.body thead td{background:var(--blue)}
+.body .scroll{overflow-x:auto;margin:10px 0}
+.body p{margin:10px 0}
+.body li{margin:4px 0}
+.pn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:16px}
+.pn a{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;text-decoration:none;color:inherit;font-size:15px;min-height:44px}
+.pn a.nx{text-align:right}
+.pn small{display:block;color:var(--soft)}
+</style>
+<main><div class="wrap">
+ <div id="view"><p class="muted">กำลังโหลดคู่มือ…</p></div>
+ <p class="muted" style="margin-top:30px">เนื้อหาทั้งหมดมาจาก BF Prachuap Nursing Handbook ฉบับปรับปรุง ตรงกับระบบรุ่นเดือนธันวาคม 2569 · หากแก้ตามคู่มือแล้วยังไม่สำเร็จ ให้แจ้งผู้ดูแลระบบพร้อม BF Code และเวลาที่เกิดปัญหา (ไม่ต้องส่งชื่อผู้ป่วย)</p>
+</div></main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let D=null,tab='fix';
+const SYN=[
+ ['เข้าสู่ระบบ',['ล็อกอิน','ล็อคอิน','login','log in','เข้าระบบ','เข้าแอปไม่ได้','เข้าไม่ได้']],
+ ['รหัสผ่าน',['พาสเวิร์ด','password','พาส']],
+ ['ผู้ดูแลระบบ',['แอดมิน','admin']],
+ ['LINE',['ไลน์','ไลน']],
+ ['วิดีโอ',['วีดีโอ','วีดิโอ','คลิป','video']],
+ ['Post-test',['โพสเทส','โพสต์เทส','posttest','post test','สอบหลัง']],
+ ['Pre-test',['พรีเทส','pretest','pre test','สอบก่อน']],
+ ['ส่งต่อ',['ย้ายตึก','ย้ายวอร์ด','handover','แฮนด์โอเวอร์']],
+ ['จำหน่าย',['ดิสชาร์จ','discharge','กลับบ้าน']],
+ ['ตึก',['วอร์ด','ward']],
+ ['จับคู่',['ผูกไลน์','ผูกรหัส','เชื่อมไลน์','แมตช์']],
+ ['เกียรติบัตร',['ใบประกาศ','certificate']],
+ ['มารดา',['คุณแม่','แม่']],
+ ['ทารก',['ลูก','น้อง','เด็ก']],
+ ['BF Code',['bfcode','bf-code','รหัส bf','รหัสบีเอฟ']],
+ ['แดชบอร์ด',['dashboard','รายงานสรุป']],
+ ['ติดตามหลังจำหน่าย',['โทรตาม','follow up','ติดตามทางโทรศัพท์']],
+ ['ปลดล็อก',['unlock','ปลดล็อค']],
+ ['Rich Menu',['ริชเมนู','เมนูไลน์','ปุ่มเมนู']],
+ ['ปรึกษา',['consult','คอนซัลท์']]
+];
+const norm=s=>String(s).toLowerCase().replace(/[\u200b\s\-_.,"“”()/:]+/g,'');
+function expand(q){
+ let low=q.toLowerCase();
+ const al=SYN.flatMap(([c,a])=>a.map(x=>[x.toLowerCase(),c])).sort((x,y)=>y[0].length-x[0].length);
+ const mark=[];
+ for(const [a,c] of al){if(low.includes(a)){const k='\u0001'+mark.length+'\u0002';mark.push(c);low=low.split(a).join(' '+k+' ')}}
+ low=low.replace(/\u0001(\d+)\u0002/g,(m,i)=>mark[i]);
+ return low.trim()===q.toLowerCase().trim()?[q]:[q,low];
+}
+const STOP=new Set(['ได้','ไม่','แล้ว','ที่','การ','ของ','และ','ให้','ทำ','อย่างไร','ยังไง','ต้อง','คือ','อะไร','จะ','ว่า','มี','เป็น','ใน','กับ','หรือ','ก็','นี้','ขึ้น','ไหน','ตรง','หน่อย','ครับ','ค่ะ','คะ']);
+const SEG=(()=>{try{return new Intl.Segmenter('th',{granularity:'word'})}catch(e){return null}})();
+const words=q=>{const out=[];for(const part of q.split(/\s+/)){if(!part)continue;if(SEG&&/[\u0E00-\u0E7F]/.test(part)){for(const s of SEG.segment(part))if(s.isWordLike)out.push(s.segment)}else out.push(part)}return [...new Set(out.map(w=>w.toLowerCase()).filter(w=>w.length>1&&!STOP.has(w)))]};
+const grams=s=>{s=norm(s);const g=new Set();if(s.length<3){if(s)g.add(s);return g}for(let i=0;i<s.length-2;i++)g.add(s.slice(i,i+3));return g};
+const count=(h,n)=>{let c=0,i=0;while((i=h.indexOf(n,i))>=0&&c<8){c++;i+=n.length}return c};
+function score(doc,qs){
+ let best=0;
+ for(const q of qs){
+  const nq=norm(q);if(!nq)continue;
+  const ws=words(q);let s=0,hit=0;
+  for(const w of ws){const nw=norm(w);if(!nw)continue;
+   if(doc._t.includes(nw)){s+=5;hit++}else{const c=count(doc._b,nw);if(c){s+=1.5+c*0.3;hit++}}}
+  if(ws.length)s*=0.4+hit/ws.length;
+  if(doc._t.includes(nq))s+=12;else if(doc._b.includes(nq))s+=5;
+  const g=grams(q);let ht=0;for(const x of g)if(doc._t.includes(x))ht++;
+  s+=(ht/g.size)*8;
+  best=Math.max(best,s);
+ }
+ return best;
+}
+function snippet(text,q){
+ const words=[q,...q.split(/\s+/)].map(w=>w.trim()).filter(w=>w.length>1).sort((a,b)=>b.length-a.length);
+ let at=-1,w='';
+ for(const x of words){at=text.toLowerCase().indexOf(x.toLowerCase());if(at>=0){w=x;break}}
+ if(at<0)return esc(text.slice(0,110))+'…';
+ const st=Math.max(0,at-45),part=text.slice(st,at+w.length+80);
+ const i=at-st;
+ return (st?'…':'')+esc(part.slice(0,i))+'<mark>'+esc(part.slice(i,i+w.length))+'</mark>'+esc(part.slice(i+w.length))+'…';
+}
+const secById=id=>D.sections.find(s=>s.id===id);
+const secByNum=n=>D.sections.find(s=>s.num===n);
+function bestSec(text){
+ const qs=expand(text);let b=null,bs=0;
+ for(const s of D.sections){if(s.num==='5.1'||!s.text)continue;const v=score(s,qs);if(v>bs){bs=v;b=s}}
+ return b;
+}
+const secLabel=s=>(s.num?s.num+' ':'')+s.name;
+function probCard(p,i,q){
+ const refs=(p.refs.length?p.refs.map(secByNum).filter(Boolean):[]);
+ if(!refs.length&&p._best)refs.push(p._best);
+ return `<div class="card" id="p${i}"><button aria-expanded="false" data-p="${i}"><div class="t">${q?hl(p.q,q):esc(p.q)}</div><div class="s"><span class="tag ${p.side.startsWith('LINE')?'':'p'}">${esc(p.side)}</span>แตะเพื่อดูวิธีแก้</div></button>
+ <div class="ans"><dl>${p.cause?`<dt>สาเหตุที่เป็นไปได้</dt><dd>${esc(p.cause)}</dd>`:''}<dt>วิธีแก้ไข</dt><dd>${esc(p.fix)}</dd></dl>
+ ${refs.map(s=>`<a class="more" href="#${s.id}">อ่านเพิ่ม: ${esc(secLabel(s))} →</a>`).join('<br>')}</div></div>`;
+}
+function hl(t,q){
+ const w=[q,...q.split(/\s+/)].filter(x=>x.trim().length>1).sort((a,b)=>b.length-a.length).find(x=>t.toLowerCase().includes(x.toLowerCase()));
+ if(!w)return esc(t);const i=t.toLowerCase().indexOf(w.toLowerCase());
+ return esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+w.length))+'</mark>'+esc(t.slice(i+w.length));
+}
+function secCard(s,q){
+ return `<div class="card"><a href="#${s.id}"><div class="t"><span class="num">${esc(s.num)}</span>${esc(s.name)}</div><div class="s">${q?snippet(s.text,q):esc(s.chapter)}</div></a></div>`;
+}
+function termCard(t,q){return `<div class="card"><div style="padding:14px 16px"><div class="t">${q?hl(t.term,q):esc(t.term)}</div><div class="s" style="color:var(--ink)">${esc(t.def)}</div></div></div>`}
+
+function renderSearch(q){
+ const qs=expand(q);
+ const P=D.problems.map((p,i)=>({p,i,v:score(p,qs)})).filter(x=>x.v>=7).sort((a,b)=>b.v-a.v);const pt=P[0]?.v||0;P.splice(0,P.length,...P.filter(x=>x.v>=pt*0.55).slice(0,6));
+ const S=D.sections.filter(s=>s.text&&s.num!=='5.1').map(s=>({s,v:score(s,qs)})).filter(x=>x.v>=5).sort((a,b)=>b.v-a.v);const st=S[0]?.v||0;S.splice(0,S.length,...S.filter(x=>x.v>=st*0.45).slice(0,8));
+ const T=D.glossary.map(t=>({t,v:score(t,qs)})).filter(x=>x.v>=9).sort((a,b)=>b.v-a.v).slice(0,3);
+ let h='';
+ if(P.length)h+=`<h3 class="grp">ปัญหาที่ตรงกัน</h3>`+P.map(x=>probCard(x.p,x.i,q)).join('');
+ if(S.length)h+=`<h3 class="grp">หัวข้อในคู่มือ</h3>`+S.map(x=>secCard(x.s,q)).join('');
+ if(T.length)h+=`<h3 class="grp">คำศัพท์</h3>`+T.map(x=>termCard(x.t,q)).join('');
+ if(!h)h=`<p>ไม่พบหัวข้อที่ตรงกับ “${esc(q)}”</p><p class="muted">ลองพิมพ์คำสั้นลง เช่น “รอจับคู่”, “ปลดล็อก”, “จำหน่าย” หรือเลือกดูจากแท็บหัวข้อในคู่มือ</p>`;
+ $('#view').innerHTML=`<p class="muted">ผลการค้นหา “${esc(q)}”</p>`+h;
+ if(P.length&&P[0].v>=16&&(!P[1]||P[1].v<P[0].v*0.8)){const c=$('#p'+P[0].i);c.classList.add('open');c.querySelector('button').setAttribute('aria-expanded','true')}
+}
+function renderTab(){
+ let h='';
+ if(tab==='fix'){
+  for(const side of ['เว็บแอปพยาบาล','LINE OA / LIFF']){
+   h+=`<h3 class="grp">ปัญหาที่พบบ่อย: ${side==='เว็บแอปพยาบาล'?'เว็บแอปพยาบาล':'LINE OA และหน้า LIFF ของมารดา'}</h3>`;
+   h+=D.problems.map((p,i)=>p.side===side?probCard(p,i):'').join('');
+  }
+ }else if(tab==='toc'){
+  const chs=[...new Set(D.sections.map(s=>s.chapter))];
+  h=chs.map((c,k)=>`<details class="ch"${k===2?' open':''}><summary>${esc(c)}</summary>${D.sections.filter(s=>s.chapter===c).map(s=>`<a class="l${s.level}" href="#${s.id}"><span class="num">${esc(s.num)}</span>${esc(s.name)}</a>`).join('')}</details>`).join('');
+ }else{
+  h=`<h3 class="grp">นิยามศัพท์เฉพาะ (ตารางที่ 1.1)</h3>`+D.glossary.map(t=>termCard(t)).join('');
+ }
+ $('#view').innerHTML=h;
+}
+function renderSec(s){
+ const i=D.sections.indexOf(s),pv=D.sections[i-1],nx=D.sections[i+1];
+ let body=s.html;
+ if(!s.text){
+  const kids=D.sections.filter(k=>k.num.startsWith(s.num+'.'));
+  body=`<p>หัวข้อนี้แบ่งเป็นหัวข้อย่อย ดังนี้</p>`+kids.map(k=>secCard(k)).join('');
+ }
+ const rel=D.problems.map((p,j)=>({p,j})).filter(x=>x.p.refs.includes(s.num)||x.p._best===s);
+ $('#view').innerHTML=`<div id="reader"><div class="crumb"><button class="back" id="bk">← กลับ</button><span class="muted">${esc(s.chapter)}</span></div>
+ <h2><span class="num">${esc(s.num)}</span>${esc(s.name)}</h2>
+ <div class="body">${body}</div>
+ ${rel.length?`<h3 class="grp">ปัญหาที่เกี่ยวกับหัวข้อนี้</h3>`+rel.map(x=>probCard(x.p,x.j)).join(''):''}
+ <div class="pn">${pv?`<a href="#${pv.id}"><small>← ก่อนหน้า</small>${esc(secLabel(pv))}</a>`:'<span></span>'}${nx?`<a class="nx" href="#${nx.id}"><small>ถัดไป →</small>${esc(secLabel(nx))}</a>`:''}</div></div>`;
+ document.querySelectorAll('#reader .body table').forEach(t=>{if(!t.parentElement.classList.contains('scroll')){const w=document.createElement('div');w.className='scroll';t.before(w);w.append(t)}});
+ window.scrollTo(0,0);
+}
+let lastList='';
+function route(){
+ if(!D)return;
+ const h=location.hash.slice(1),s=h&&secById(h);
+ if(s){renderSec(s);return}
+ const q=$('#q').value.trim();
+ q?renderSearch(q):renderTab();
+}
+function setTab(t){tab=t;for(const b of document.querySelectorAll('.tab'))b.setAttribute('aria-selected',b.id==='t-'+t);$('#q').value='';$('#clr').style.display='none';if(location.hash)history.pushState(null,'',location.pathname+location.search);route()}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>setTab(b.id.slice(2))));
+let tm;
+$('#q').addEventListener('input',()=>{$('#clr').style.display=$('#q').value?'block':'none';clearTimeout(tm);tm=setTimeout(()=>{if(location.hash)history.pushState(null,'',location.pathname+location.search);route()},180)});
+$('#sf').addEventListener('submit',e=>{e.preventDefault();$('#q').blur();route()});
+$('#clr').addEventListener('click',()=>{$('#q').value='';$('#clr').style.display='none';$('#q').focus();route()});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-p]');if(b){const c=b.parentElement;const o=c.classList.toggle('open');b.setAttribute('aria-expanded',o)}
+ if(e.target.id==='bk'){history.length>1?history.back():(location.hash='')}
+ const ch=e.target.closest('.chip');if(ch){$('#q').value=ch.dataset.q;$('#clr').style.display='block';if(location.hash)history.pushState(null,'',location.pathname+location.search);route()}
+});
+addEventListener('hashchange',route);addEventListener('popstate',route);
+const CH=['เข้าสู่ระบบไม่ได้','รอจับคู่','มารดาไม่ได้รับ BF Code','ปลดล็อก Post-test','จำหน่ายไม่ได้','ส่งต่อระหว่างตึก','วิดีโอไม่นับว่าดูจบ','ส่งข้อความติดตามอีกครั้ง'];
+$('#chips').innerHTML=CH.map(c=>`<button class="chip" type="button" data-q="${esc(c)}">${esc(c)}</button>`).join('');
+addEventListener('claude:export',e=>{if(D)e.detail.setRows('#view',D.problems.map(p=>({'ปัญหา':p.q,'ด้าน':p.side,'สาเหตุ':p.cause,'วิธีแก้ไข':p.fix})))});
+fetch('data.json').then(r=>r.json()).then(d=>{
+ D=d;
+ for(const s of D.sections){s._t=norm(s.num+s.name);s._b=norm(s.text)}
+ for(const p of D.problems){p._t=norm(p.q);p._b=norm(p.cause+p.fix)}
+ for(const t of D.glossary){t._t=norm(t.term);t._b=norm(t.def)}
+ for(const p of D.problems)if(!p.refs.length)p._best=bestSec(p.q);
+ route();
+}).catch(()=>{$('#view').innerHTML='<p>โหลดเนื้อหาคู่มือไม่สำเร็จ ลองเปิดหน้านี้ใหม่อีกครั้ง</p>'});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
